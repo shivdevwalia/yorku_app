@@ -6,12 +6,12 @@ The owner is restarting the repo, so nothing here is fixed. The recommendation r
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Frontend | Next.js (App Router) + TypeScript, server-rendered pages with incremental caching | Fast first load and SEO for course pages; matches previous build |
+| Frontend | Next.js 16 (App Router) + TypeScript, server-rendered per request (`force-dynamic`) for now; caching comes later | Fast first load and SEO for course pages; matches previous build |
 | Styling | CSS variables for light/dark tokens; a small component set | Both themes from day one |
 | Backend / API | Next.js route handlers reading the database, or a small Python API | Keep one deploy at first |
 | Scrapers / ETL | Python scripts (standard library plus `openpyxl` or ZIP/XML reader) | Previous build parsed XLSX from ZIP/XML in memory with no dependencies |
-| Database | SQLite (single file) to start; Postgres when community writes need concurrency | UofT Index plans SQLite; read-heavy workload suits it |
-| Search | SQLite FTS5, upgrade later if needed | No extra service |
+| Database | **PostgreSQL 16** (decided by the owner, DEC-1, 2026-11-28) | Scales to community writes and concurrent readers; one engine for catalogue and later community data |
+| Search | Postgres full-text search (`tsvector`, GIN index; `simple` config for codes, `english` for titles and descriptions) | No extra service. A code-prefix path handles input such as `eecs 20` or `LE/EECS 2030` |
 | Hosting | One small VM or a managed Node host with a persistent volume | Decide with the owner |
 | LLM use | Offline only: requirement parsing fallback, summaries, tags | Keeps runtime cost and latency off the request path |
 
@@ -29,6 +29,16 @@ sources ──► fetchers ──► raw store ──► parsers ──► norma
 - Read-only **catalogue DB** is rebuilt by the pipeline and swapped atomically.
 - **Community DB** (reviews, grade reports, takedowns, reports) is separate so a catalogue rebuild never touches user content.
 - Raw source retention is a rights question (see open questions). Default: do not retain raw HTML or downloaded files; keep parsed fields and provenance.
+
+## As built (M1 to M2, 2026-11-28)
+
+- **Repo layout:** `etl/` (Python package `yorkindex_etl`: `fetch`, `normalize`, `requirements`, `build`, `cli`; tests in `etl/tests`), `web/` (Next.js app), `docker-compose.yml` (local Postgres on port 5433), `data/` (gitignored fetch output).
+- **Publish = schema swap.** A build loads into a fresh schema `cat_<stamp>`, runs the validator, then in one transaction renames `catalogue` to `catalogue_prev` and `cat_<stamp>` to `catalogue`. A rejected build is dropped and the live schema is untouched. The web app reads only `catalogue.*`. One previous version is kept for rollback.
+- **Validator blocks on:** zero courses, any `error` build issue (malformed id, indexed course with no detail), dangling variants, a course-count drop above 10%, or more than 10% of previous course ids missing. Unknown cross-reference targets are warnings, not blockers.
+- **Fetcher:** one host (`york.kuali.co`, re-checked after redirects), at most 2 concurrent requests, 0.4 s serialized start delay, per-run request budget, no retries, 403 stops the run, generic user agent. Writes only normalized fields to `data/catalogue/<catalogId>/details.jsonl`, resumable.
+- **Re-derivation:** `build` re-splits the stored description text into sections on every run, so parser changes apply without re-fetching York.
+- **Tests:** the Postgres tests use their own database (`yorkindex_test`) so they never touch the dev catalogue.
+- **Web API as built (`/api/v1`):** `courses`, `courses/{id}`, `subjects`, `terms`, `search`, `tree/{id}?depth=`, `graph` (chart slice), `parse-report`. Every response is `{ data, lastUpdated, calendarYear }`. `{id}` is the URL slug (`LE-EECS-2030`). `/terms` returns no terms and `termOfferings: "unknown"`.
 
 ## Pipeline jobs
 

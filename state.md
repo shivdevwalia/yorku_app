@@ -19,7 +19,7 @@ Status values: `todo`, `in-progress`, `blocked`, `done`, `cancelled`.
 
 ## Repo state
 
-- Branch: `docs/whole-york-scope`, created 2026-11-28 from `origin/main` (`36c1057`). The earlier branch `feat/yorku-index-specs` was merged into `main` via PR #9 (merged 2026-11-28); do not reuse it. Changes on the current branch are committed locally, **not pushed**, no PR.
+- Branch: `feat/m1-catalogue` (from `docs/whole-york-scope`), local only, not pushed. Docs branch `docs/whole-york-scope`, created 2026-11-28 from `origin/main` (`36c1057`). The earlier branch `feat/yorku-index-specs` was merged into `main` via PR #9 (merged 2026-11-28); do not reuse it. Changes on the current branch are committed locally, **not pushed**, no PR.
 - The repo was reset on 2026-11-28 to restart the project. The old code is deleted in this branch's commit and recoverable from git history (`244be82` and earlier, branch `feat/lassonde-course-atlas`).
 - Files now in the repo: `AGENTS.md`, `CLAUDE.md` (both point agents to this file), `.gitignore` (ignores `data/`, databases, `.env`, downloaded XLSX/PDF, build output), `SOURCES.md`, `implementation.md`, `state.md`, `specs/` (`00` to `11`).
 - No application code, dependencies, tests or CI exist yet.
@@ -33,9 +33,9 @@ Milestone **M0** (source verification) is mostly complete. Next: owner decisions
 
 | ID | Decision | Status | Answer / date |
 | --- | --- | --- | --- |
-| DEC-1 | Stack (proposed: Next.js + TypeScript, Python ETL, SQLite) | open | |
-| DEC-2 | Product name (placeholder "YorkU Index") | open | |
-| DEC-3 | Section-data route: Registrar request / manual owner export / catalogue-only / crowdsource | open | Recommended: catalogue-only now, send Registrar request in parallel |
+| DEC-1 | Stack | **resolved** | 2026-11-28, owner: Next.js + TypeScript frontend, Python ETL, **PostgreSQL** (not SQLite) for scale; full-text search via Postgres `tsvector` |
+| DEC-2 | Product name | **resolved** | 2026-11-28, owner: "YorkU Navigator" (replaces placeholder "YorkU Index"; trademark check not done) |
+| DEC-3 | Section-data route: Registrar request / manual owner export / catalogue-only / crowdsource | open | Owner 2026-11-28: proceed catalogue-only, local only; M3 sections stay blocked |
 | DEC-4 | Reviews: accounts vs anonymous | open | Needed before M5 |
 | DEC-5 | Rights: public display, redistribution, retention | open | Owner states they are authorized to access York sites; republication rights not settled |
 | DEC-6 | LLM use and budget | open | Default: offline only, deterministic parser first |
@@ -60,35 +60,35 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 ### M1 Catalogue site (not started; needs DEC-1)
 | Task | Status | Owner / date | Notes |
 | --- | --- | --- | --- |
-| M1-1 Scaffold | todo | | |
-| M1-2 Catalogue fetcher | todo | | |
-| M1-3 Normalizer | todo | | |
-| M1-4 Schema and database | todo | | |
-| M1-5 Provenance | todo | | |
-| M1-6 Validator and atomic publish | todo | | |
-| M1-7 Read API | todo | | |
-| M1-8 Directory and course pages | todo | | |
-| M1-9 Static pages | todo | | |
+| M1-1 Scaffold | done | impl session, 2026-11-28 | `etl/` (Python), `web/` (Next.js 16), `docker-compose.yml`; commands below ran clean |
+| M1-2 Catalogue fetcher | in-progress | impl session, 2026-11-28 | Code and tests done. Full fetch (10,612 details, budget 10,700) running; resumable. Mark done after it completes and the publish succeeds |
+| M1-3 Normalizer | done | impl session, 2026-11-28 | All 10,612 index ids parse; unit tests in `etl/tests/test_normalize.py` |
+| M1-4 Schema and database | done | impl session, 2026-11-28 | PostgreSQL, versioned schema swap, `tsvector` search; determinism test passes |
+| M1-5 Provenance | done | impl session, 2026-11-28 | In API (`provenance`) and course page "Source" block |
+| M1-6 Validator and atomic publish | done | impl session, 2026-11-28 | Mass-loss, id drift, missing detail, malformed id all rejected in `etl/tests/test_publish.py` |
+| M1-7 Read API | done | impl session, 2026-11-28 | `/api/v1/courses`, `/courses/{id}`, `/subjects`, `/terms`; types in `web/src/lib/types.ts`. `/terms` returns no terms and says offerings are unknown |
+| M1-8 Directory and course pages | in-progress | impl session, 2026-11-28 | Built and curl-checked (200s). **Keyboard, both-theme and phone checks not done** (no browser run); do not mark done until they are |
+| M1-9 Static pages | done | impl session, 2026-11-28 | about, methodology, privacy, terms, disclaimer, report, freshness line in footer. Report channel not configured (`NEXT_PUBLIC_REPORT_URL`); page says so |
 | M1-10 Course history | todo | | |
 
 ### M2 Requirements and trees (needs M1)
 | Task | Status | Owner / date | Notes |
 | --- | --- | --- | --- |
 | M2-1 Gold set | todo | | |
-| M2-2 Deterministic parser | todo | | |
-| M2-3 Parse status | todo | | |
+| M2-2 Deterministic parser | in-progress | impl session, 2026-11-28 | `etl/yorkindex_etl/requirements.py`, 21 unit tests. Gold set (M2-1) still needed before done |
+| M2-3 Parse status | done | impl session, 2026-11-28 | Stored per requirement row; raw text always kept; DB check constraint |
 | M2-4 LLM fallback | todo | | Needs DEC-6 |
-| M2-5 Reverse graph | todo | | |
-| M2-6 Requirements display | todo | | |
-| M2-7 Course tree page | todo | | |
-| M2-8 Course relationship chart | todo | | User asked for this; may prototype from old Lassonde snapshot |
-| M2-9 Subject pages | todo | | |
-| M2-10 Parse-quality report | todo | | |
+| M2-5 Reverse graph | done | impl session, 2026-11-28 | `course_unlock`, firm vs loose; test in `test_publish.py` |
+| M2-6 Requirements display | done | impl session, 2026-11-28 | `ReqView` on the course page, status badge, original text collapsed |
+| M2-7 Course tree page | in-progress | impl session, 2026-11-28 | Built, screenshot-checked at desktop, text version included. Keyboard and screen-reader pass not done. Graph does not group OR alternatives |
+| M2-8 Course relationship chart | in-progress | impl session, 2026-11-28 | `/chart` built on real parsed data (no old snapshot used). Needs full catalogue, accessibility pass |
+| M2-9 Subject pages | done | impl session, 2026-11-28 | `/subjects`, `/subjects/{code}`; program links wait for M4 |
+| M2-10 Parse-quality report | done | impl session, 2026-11-28 | Per-faculty table on `/methodology` and `/api/v1/parse-report`. Only faculty AP present until the fetch finishes |
 
 ### M3 to M6
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| M3 Planning | blocked | Needs DEC-3 for sections; M3-1 Compare can proceed after M1 |
+| M3 Planning | blocked | M3-1 Compare **built** (`/compare`, no best-value highlight by design). M3-2 to M3-5 need DEC-3 |
 | M4 People and programs | todo | Needs M2; instructors need DEC-3. Tasks M4-1 to M4-3c cover programs for **all faculties** from the Kuali program API; see `implementation.md` |
 | M5 Community | todo | Needs DEC-4 |
 | M6 Extras | todo | |
@@ -120,11 +120,48 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 
 ## Commands
 
-None yet. Add the exact install, lint, type-check, test, build and run commands here when M1-1 lands, and record whether each passes.
+Windows; use Node 22 (`C:/Program Files/nodejs`), the nvm default is Node 10 and will not work.
+
+| Purpose | Command | Result 2026-11-28 |
+| --- | --- | --- |
+| Start Postgres | `docker compose up -d db` (port 5433) | healthy |
+| ETL install | `cd etl; python -m venv .venv; .venv/Scripts/python -m pip install -e ".[dev]"` | ok |
+| ETL lint / types / tests | `.venv/Scripts/python -m ruff check .` / `-m mypy yorkindex_etl` / `-m pytest -q` | clean / clean / 26 passed (7 need Postgres, use db `yorkindex_test`) |
+| Fetch catalogue | `python -m yorkindex_etl fetch --budget N [--limit M]` | ran; output in gitignored `data/` |
+| Build + publish | `python -m yorkindex_etl publish` (needs `DATABASE_URL`) | works on a subset; full run pending |
+| Web install | `cd web; npm install` | 0 vulnerabilities |
+| Web lint / types / tests / build | `npm run lint` / `typecheck` / `test` / `build` | clean / clean / 8 passed / ok |
+| Web dev | `npm run dev` (reads `DATABASE_URL`, default is the compose DB) | pages and API return 200 |
 
 ## Session log
 
 Newest first. Each entry: date, session label, what was done, files touched, validation, handoff.
+
+### 2026-11-28 | Navigator redesign (owner: take inspiration from uoftindex, not a copy; name it YorkU Navigator; use a designer agent)
+- Owner chose the name YorkU Navigator (DEC-2 resolved). A designer subagent wrote `docs/design/ui-design-brief.md` (about 890 lines: brand, tokens with computed contrast, components, pages, graph spec, copy, accessibility, plan). I then implemented most of it in `web/`.
+- Found and fixed while testing with more data: `subject.code` was the primary key but codes repeat across faculties (AP/ECON and GL/ECON) so the build crashed; now `(faculty_code, code)` (regression test added). `splitlines()` split JSONL records on Unicode line separators inside strings; now splits on newline only.
+- Validation (seen): ETL `pytest` 49 passed, `ruff` and `mypy` clean; web `lint`, `typecheck`, `vitest` (8) and `next build` pass. All pages 200 on a 7,259-course partial catalogue (5 faculties so far). Screenshots viewed (light theme): home with the animated route hero, directory, course page, route map, chart, course page at 500 px width.
+- Not verified: dark theme (the headless browser would not switch colour scheme), true 360 px phone width (headless Edge minimum is about 500 px), keyboard-only and screen-reader pass, contrast ratios on rendered pages (the brief's numbers are the designer's calculations, not re-measured), the Ctrl+K palette and filter sheet in a real browser.
+- Not implemented from the brief: see the list at the end of the "Build status" section in `specs/05`.
+- Handoff: fetch still running in the background. When details.jsonl has 10,612 lines, run `publish`, re-check the methodology coverage table, then M2-1 gold set and the 50-course spot check.
+
+### 2026-11-28 | M2 build and UI redesign (owner: "build everything we can, make the UI beautiful, update the specs")
+- Parser, reverse graph, parse status: `etl/yorkindex_etl/requirements.py`, `build.py`, `schema.sql` (`requirement`, `course_unlock`). Sections are now found anywhere in the text (the first version only matched line starts and missed exclusions written mid-line).
+- Web: redesigned UI (tokens, hero, cards, sticky header, Ctrl+K search palette, theme toggle, compare tray), course page with requirements and "leads to", `/subjects`, `/subjects/{code}`, `/tree/courses/{slug}`, `/chart`, `/compare`, `/methodology` coverage table, API routes `search`, `tree`, `graph`, `parse-report`.
+- Specs updated: 01, 04, 05, 06, 08, 09, `implementation.md` (DEC-1 row, M1-4 wording).
+- Validation (seen): ETL `pytest` 48 passed, `ruff` clean, `mypy` clean; web `lint`, `typecheck` clean, `vitest` 8 passed, `next build` ok. Pages and API returned 200 against a 3,452-course partial catalogue. Screenshots viewed: home, course, tree, chart at desktop width, light theme.
+- Not verified: dark theme visually, real phone width (headless Edge will not go below about 500 px), keyboard-only and screen-reader walk, any web test of the new components.
+- Observed data: of 1,027 requirement sections in the first 2,650 courses, about 45% structured, 44% partly, 11% not interpreted (before the notes and temporal fixes). Partial results are mostly credit phrases, "for BCOM students" style standing, and legacy `AK/` codes.
+- Not built (no data or needs a decision): sections, timetable, instructors, ratings, program trees (M4, needs the Kuali program fetch), degree planner, assistant. The viewing of uoftindex.com was not repeated; `specs/01` from the earlier session was used.
+- Handoff: when the fetch reaches 10,612 details run `publish`, check the methodology table, write the gold set from real texts across at least 6 faculties (M2-1), then the 50-course spot check.
+
+### 2026-11-28 | M1 implementation session
+- DEC-1 resolved by owner (Next.js + TypeScript, Python ETL, PostgreSQL). Owner chose catalogue-only, local only.
+- Built `etl/` (fetcher, normalizer, schema, build/validate/publish, CLI), `web/` (API, pages, static pages), `docker-compose.yml`.
+- Fetcher found: all 10,612 index ids parse; 699 canonical ids have more than one variant (credit/language); suffixes include non-EN/FR language codes and odd spacing (`Cr= 3.00`, `6.00EN`).
+- Validation: see Commands table. Full fetch started in the background; publish of the full set and the 50-course spot check (M1 exit) not done yet.
+- Not done: M1-8 browser checks, M1-10 history, M1 exit spot check.
+- Handoff: when `data/catalogue/691dc968c6306e23358308fc/details.jsonl` has 10,612 lines run `publish`, then spot check.
 
 ### 2026-11-28 | scope change: all of York
 - Owner decided the site covers all of York, not just Lassonde (DEC-7 resolved).
