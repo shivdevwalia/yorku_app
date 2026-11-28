@@ -8,12 +8,16 @@ import {
   type CourseSummary,
   type Facet,
   type Page,
+  type ParseStatus,
+  type ReqNode,
+  type Requirement,
+  type Unlock,
   type SubjectFacet,
 } from "./types";
 
 type Row = Record<string, unknown>;
 
-function toSummary(r: Row): CourseSummary {
+export function toSummary(r: Row): CourseSummary {
   return {
     id: r.id as string,
     slug: courseSlug(r.id as string),
@@ -121,7 +125,7 @@ export async function getCourse(id: string): Promise<CourseDetail | null> {
   );
   if (c.rowCount === 0) return null;
   const r = c.rows[0] as Row;
-  const [variants, relations] = await Promise.all([
+  const [variants, relations, reqs, unlocks] = await Promise.all([
     pool().query(
       `SELECT pid, catalog_course_id, title, credits, language, is_primary
          FROM catalogue.course_variant WHERE course_id = $1
@@ -133,10 +137,32 @@ export async function getCourse(id: string): Promise<CourseDetail | null> {
          FROM catalogue.course_relation WHERE from_course = $1 ORDER BY kind, to_course`,
       [id],
     ),
+    pool().query(
+      `SELECT kind, tree, parse_status, raw_text FROM catalogue.requirement
+        WHERE course_id = $1 ORDER BY ord`,
+      [id],
+    ),
+    pool().query(
+      `SELECT u.kind, u.firm, c.id, c.faculty_code, c.subject_code, c.number, c.level, c.title, c.credits
+         FROM catalogue.course_unlock u JOIN catalogue.course c ON c.id = u.to_course
+        WHERE u.from_course = $1 ORDER BY u.firm DESC, c.id`,
+      [id],
+    ),
   ]);
   const summary = toSummary(r);
   return {
     ...summary,
+    requirements: reqs.rows.map(
+      (x: Row): Requirement => ({
+        kind: x.kind as Requirement["kind"],
+        tree: x.tree as ReqNode,
+        parseStatus: x.parse_status as ParseStatus,
+        rawText: x.raw_text as string,
+      }),
+    ),
+    unlocks: unlocks.rows.map(
+      (x: Row): Unlock => ({ course: toSummary(x), kind: x.kind as string, firm: x.firm as boolean }),
+    ),
     description: r.description as string,
     rawRequirementText: r.raw_requirement_text as string,
     language: (r.language as string | null) ?? null,

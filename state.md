@@ -75,20 +75,20 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 | Task | Status | Owner / date | Notes |
 | --- | --- | --- | --- |
 | M2-1 Gold set | todo | | |
-| M2-2 Deterministic parser | todo | | |
-| M2-3 Parse status | todo | | |
+| M2-2 Deterministic parser | in-progress | impl session, 2026-11-28 | `etl/yorkindex_etl/requirements.py`, 21 unit tests. Gold set (M2-1) still needed before done |
+| M2-3 Parse status | done | impl session, 2026-11-28 | Stored per requirement row; raw text always kept; DB check constraint |
 | M2-4 LLM fallback | todo | | Needs DEC-6 |
-| M2-5 Reverse graph | todo | | |
-| M2-6 Requirements display | todo | | |
-| M2-7 Course tree page | todo | | |
-| M2-8 Course relationship chart | todo | | User asked for this; may prototype from old Lassonde snapshot |
-| M2-9 Subject pages | todo | | |
-| M2-10 Parse-quality report | todo | | |
+| M2-5 Reverse graph | done | impl session, 2026-11-28 | `course_unlock`, firm vs loose; test in `test_publish.py` |
+| M2-6 Requirements display | done | impl session, 2026-11-28 | `ReqView` on the course page, status badge, original text collapsed |
+| M2-7 Course tree page | in-progress | impl session, 2026-11-28 | Built, screenshot-checked at desktop, text version included. Keyboard and screen-reader pass not done. Graph does not group OR alternatives |
+| M2-8 Course relationship chart | in-progress | impl session, 2026-11-28 | `/chart` built on real parsed data (no old snapshot used). Needs full catalogue, accessibility pass |
+| M2-9 Subject pages | done | impl session, 2026-11-28 | `/subjects`, `/subjects/{code}`; program links wait for M4 |
+| M2-10 Parse-quality report | done | impl session, 2026-11-28 | Per-faculty table on `/methodology` and `/api/v1/parse-report`. Only faculty AP present until the fetch finishes |
 
 ### M3 to M6
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| M3 Planning | blocked | Needs DEC-3 for sections; M3-1 Compare can proceed after M1 |
+| M3 Planning | blocked | M3-1 Compare **built** (`/compare`, no best-value highlight by design). M3-2 to M3-5 need DEC-3 |
 | M4 People and programs | todo | Needs M2; instructors need DEC-3. Tasks M4-1 to M4-3c cover programs for **all faculties** from the Kuali program API; see `implementation.md` |
 | M5 Community | todo | Needs DEC-4 |
 | M6 Extras | todo | |
@@ -136,6 +136,16 @@ Windows; use Node 22 (`C:/Program Files/nodejs`), the nvm default is Node 10 and
 ## Session log
 
 Newest first. Each entry: date, session label, what was done, files touched, validation, handoff.
+
+### 2026-11-28 | M2 build and UI redesign (owner: "build everything we can, make the UI beautiful, update the specs")
+- Parser, reverse graph, parse status: `etl/yorkindex_etl/requirements.py`, `build.py`, `schema.sql` (`requirement`, `course_unlock`). Sections are now found anywhere in the text (the first version only matched line starts and missed exclusions written mid-line).
+- Web: redesigned UI (tokens, hero, cards, sticky header, Ctrl+K search palette, theme toggle, compare tray), course page with requirements and "leads to", `/subjects`, `/subjects/{code}`, `/tree/courses/{slug}`, `/chart`, `/compare`, `/methodology` coverage table, API routes `search`, `tree`, `graph`, `parse-report`.
+- Specs updated: 01, 04, 05, 06, 08, 09, `implementation.md` (DEC-1 row, M1-4 wording).
+- Validation (seen): ETL `pytest` 48 passed, `ruff` clean, `mypy` clean; web `lint`, `typecheck` clean, `vitest` 8 passed, `next build` ok. Pages and API returned 200 against a 3,452-course partial catalogue. Screenshots viewed: home, course, tree, chart at desktop width, light theme.
+- Not verified: dark theme visually, real phone width (headless Edge will not go below about 500 px), keyboard-only and screen-reader walk, any web test of the new components.
+- Observed data: of 1,027 requirement sections in the first 2,650 courses, about 45% structured, 44% partly, 11% not interpreted (before the notes and temporal fixes). Partial results are mostly credit phrases, "for BCOM students" style standing, and legacy `AK/` codes.
+- Not built (no data or needs a decision): sections, timetable, instructors, ratings, program trees (M4, needs the Kuali program fetch), degree planner, assistant. The viewing of uoftindex.com was not repeated; `specs/01` from the earlier session was used.
+- Handoff: when the fetch reaches 10,612 details run `publish`, check the methodology table, write the gold set from real texts across at least 6 faculties (M2-1), then the 50-course spot check.
 
 ### 2026-11-28 | M1 implementation session
 - DEC-1 resolved by owner (Next.js + TypeScript, Python ETL, PostgreSQL). Owner chose catalogue-only, local only.

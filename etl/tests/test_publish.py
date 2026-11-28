@@ -157,3 +157,22 @@ def test_full_text_search_finds_by_code_and_title(tmp_path):
     with psycopg.connect(URL) as c:
         q = lambda t: [r[0] for r in c.execute("select id from catalogue.course where search @@ websearch_to_tsquery('english', %s)", (t,)).fetchall()]
         assert q("calculus") == ["SC/MATH 1000"]
+
+
+def test_requirements_and_reverse_graph_are_stored(tmp_path):
+    ds = [
+        _detail("a", "SC/MATH1000", "Calc"),
+        _detail("b", "SC/MATH2000", "Next", req="Prerequisite: SC/MATH 1000 3.00 or permission of the department. Course credit exclusion: SC/MATH 1000 3.00."),
+        _detail("c", "SC/MATH3000", "Mixed", req="Prerequisite: SC/MATH 1000 3.00 or SC/MATH 2000 3.00 and SC/MATH 2000 3.00."),
+    ]
+    _write(tmp_path, ds)
+    build_and_publish(URL, tmp_path, stamp="q1")
+    with psycopg.connect(URL) as c:
+        reqs = c.execute("select course_id, parse_status from catalogue.requirement order by course_id").fetchall()
+        assert reqs == [("SC/MATH 2000", "structured"), ("SC/MATH 3000", "unparsed")]
+        unlocks = c.execute("select from_course, to_course, firm from catalogue.course_unlock order by 1, 2").fetchall()
+        # structured rule gives a firm edge; the mixed and/or rule only gives loose mentions
+        assert ("SC/MATH 1000", "SC/MATH 2000", True) in unlocks
+        assert ("SC/MATH 1000", "SC/MATH 3000", False) in unlocks
+        # the exclusion written in the same paragraph is a relation, not a requirement
+        assert c.execute("select count(*) from catalogue.course_relation where kind='exclusion' and from_course='SC/MATH 2000'").fetchone()[0] == 1

@@ -4,6 +4,10 @@ Observed 2026-11-28 at https://uoftindex.com (v0.23.0, released Nov 16 2026). So
 
 **Limits of this analysis.** `/courses`, `/professors`, `/tree/*`, `/timetable` and `/compare` load their data client-side. Our capture got the page shell only, so list filters, sort options, tree rendering and compare rows are **not observed**. Items marked *(inferred)* come from release notes, not from seeing the page.
 
+## How this build maps to it (2026-11-28)
+
+Built from the "copy" list: course directory, course page, requirement display with exclusions, course tree with text parity and "leads to", compare (2 to 4, empty rows hidden), global search with a keyboard shortcut, theme toggle, report button, methodology page with the data table. Adapted: requirements are interpreted by a deterministic parser only (UofT Index also used an LLM) and every rule is labelled interpreted, partly or not. Added beyond UofT Index: a course relationship chart by level, per-faculty interpretation coverage, subject pages, and requirement notes kept apart from rules. Not built because the data does not exist anonymously: terms, sections, timetable, instructors, ratings, grade reports, drop rates. Not built yet: program trees, degree planner, assistant. Layout and filter details of UofT Index remain unobserved (see Limits above); our UI was designed from the written spec and not from copying their pages.
+
 ## Product summary
 
 Student-built tool covering St. George, UTM and UTSC. Pitch: collect what an upper year would tell you. No accounts needed for core use; the timetable lives in the browser. Open-source claim: scrapers, database and sources "on request".

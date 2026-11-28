@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from .requirements import split_sections
+
 # Examples seen in the live index: "AP/ADMB2510", "AP/ADMS3000 Cr=3.00 EN", "AP/CH  3900 Cr=3.00 CH", "LE/ENG " (trailing space).
 _ID_RE = re.compile(
     r"^\s*(?P<faculty>[A-Z]{2})/(?P<subject>[A-Z]{2,6}?)\s*(?P<number>\d{4}[A-Z]?)"
@@ -61,40 +63,25 @@ def _clean(text: str | None) -> str:
     return "\n".join(lines).strip()
 
 
-# Lines in the description that carry requirement-type text. Raw lines are kept verbatim.
-_REQ_LINE = re.compile(
-    r"^\s*(pre-?\s?requisites?|co-?\s?requisites?|course credit exclusions?|cross-?listed|"
-    r"integrated with|open to|note|notes)\b",
-    re.IGNORECASE,
-)
-_EXCL_LINE = re.compile(r"^\s*course credit exclusions?\b", re.IGNORECASE)
-_XLIST_LINE = re.compile(r"^\s*cross-?listed( to| with)?\b", re.IGNORECASE)
-_COURSE_REF = re.compile(r"\b([A-Z]{2})/([A-Z]{2,6})\s*(\d{4}[A-Z]?)(?:\s+\d+\.\d\d)?")
+COURSE_REF = re.compile(r"\b([A-Z]{2})/([A-Z]{2,6})\s*(\d{4}[A-Z]?)(?:\s+\d+\.\d\d)?")
 
 
 def split_description(description: str) -> tuple[str, str]:
-    """Return (description_body, raw_requirement_text). Nothing is dropped: every line goes to one."""
-    body: list[str] = []
-    req: list[str] = []
-    for line in _clean(description).split("\n"):
-        if not line.strip():
-            continue
-        (req if _REQ_LINE.match(line) else body).append(line.strip())
-    return "\n".join(body), "\n".join(req)
+    """Return (description_body, raw_requirement_text). Nothing is dropped: the body plus every
+    labelled chunk covers the whole description (labels are found anywhere, not just line starts)."""
+    body, sections = split_sections(_clean(description))
+    return body, "\n".join(chunk for _, _, chunk in sections)
 
 
 def extract_relations(raw_requirement_text: str) -> list[dict[str, str | None]]:
-    """Exclusion and cross-list relations. Each keeps its full source line."""
+    """Exclusion and cross-list relations. Each keeps its full source section text."""
+    _, sections = split_sections(raw_requirement_text)
     out: list[dict[str, str | None]] = []
-    for line in raw_requirement_text.split("\n"):
-        if _EXCL_LINE.match(line):
-            kind = "exclusion"
-        elif _XLIST_LINE.match(line):
-            kind = "crosslist"
-        else:
+    for kind, text, chunk in sections:
+        if kind not in ("exclusion", "crosslist"):
             continue
-        for m in _COURSE_REF.finditer(line):
-            out.append({"kind": kind, "target": f"{m[1]}/{m[2]} {m[3]}", "source_text": line})
+        for m in COURSE_REF.finditer(text):
+            out.append({"kind": kind, "target": f"{m[1]}/{m[2]} {m[3]}", "source_text": chunk})
     return out
 
 

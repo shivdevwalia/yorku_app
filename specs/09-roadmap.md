@@ -13,6 +13,16 @@ Goal: confirm what can be collected, so scope is realistic.
 - Decide rights questions in [10-open-questions.md](10-open-questions.md) that gate retention and public display.
 - Exit: a one-page decision on which of M3/P-features are feasible.
 
+## Status (2026-11-28, local build, nothing published)
+
+| Milestone | State |
+| --- | --- |
+| M0 | Probes done; M0-2 to M0-6 open |
+| M1 | Built: pipeline, validator, API, directory, course pages, static pages. Full-catalogue fetch running; spot check and history (M1-10) open |
+| M2 | Built on the data fetched so far: requirement parser, parse status, reverse graph, course page requirements, course tree page, course chart, subject pages, per-faculty coverage table. Gold set and accuracy target open |
+| M3 | Compare (M3-1) built. Sections, timetable and `.ics` blocked on DEC-3 |
+| M4 to M6 | Not started |
+
 ## M1: Catalogue site
 
 - Pipeline: fetch, normalize, publish the full undergraduate catalogue (all faculties).

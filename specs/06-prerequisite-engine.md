@@ -10,6 +10,23 @@ Turn York's free-text course and program rules into a structured tree that can p
 
 Course description fields from Kuali containing labelled sections such as: Prerequisite, Corequisite, Prerequisite or Corequisite, Course credit exclusion, Cross-listed to, Previously offered as, Notes, Not open to, Open to. Label variants and typos exist (`Pre-requisite`, `prerequiste`, `Co-requsitie`).
 
+## As built (2026-11-28): `etl/yorkindex_etl/requirements.py`
+
+Deterministic only. No LLM (DEC-6 stays at its offline-only default and nothing needs it yet).
+
+1. **Sectionizer** (`split_sections`). Labels are found anywhere in the text, not only at line starts, because York often puts several on one line ("Prerequisite: ... Course credit exclusion: ..."). A label needs a colon, so prose such as "no prerequisites" is not treated as a section. Kinds: `prerequisite`, `corequisite`, `prereq_or_coreq`, `exclusion`, `crosslist`, `previously`, `notopen`, `opento`, `integrated`, `note`. Typos (`Prerequiste`, `Co-requsitie`) are matched. The body plus every raw chunk covers the whole input, so nothing is lost.
+2. **Tokenizer.** Atoms: course reference (with optional faculty; credit suffix ignored; abbreviated alternatives "EECS 1021, 1022" share the subject; "with a minimum grade of C" attaches to the preceding course), GPA, credit phrase (`credits` node keeps its whole phrase, not interpreted), permission clause, "or equivalent". Anything else becomes an `unknown` atom with its text.
+3. **Structure.** Parentheses group. At one level: only `and` (also `;`) gives `all`; only `or` gives `any`; plain commas are neutral and take the connector used in the same group ("A, B or C" is `any`). **Mixed `and` and `or` without parentheses becomes one `unknown` node holding the original text**; it is never guessed. The unknown node keeps `mentions` (resolved course ids found in it).
+4. **Sentences.** A requirement section is split into sentences. Trailing remarks that are not requirements ("Previously offered as ...", "Course credit exclusion ...", "Language of Instruction ...", "Prior to Fall 2013") are moved to `notes` and stay in `raw_text`. A "(prior to Summer 2001)" qualifier is also a note. A second real sentence makes the rule `partial`.
+5. **Resolution.** References resolve against the catalogue: explicit `FAC/SUBJ NNNN` must exist; a bare `SUBJ NNNN` resolves only when exactly one faculty has it. Unresolved references (for example legacy `AK/` codes) stay as `course` nodes with `resolved: false`, shown as "outside this catalogue", never an error.
+6. **Status.** `structured` = no `unknown`, `credits` or `standing` leaf; `partial` = some; `unparsed` = the whole rule is one `unknown`. "None" is a structured empty `all`.
+
+Added node type: `equivalent` ("or equivalent", cannot be checked from data, treated like permission). `credits` and `unknown` nodes carry `mentions`.
+
+**Reverse graph.** `course_unlock` rows are `firm` (from a structured course node) or loose (course only mentioned inside `unknown` or `credits` text). The UI lists firm ones as "Leads to" and loose ones separately, labelled.
+
+**Not done yet.** The 12-case gold set and accuracy target (M2-1), `standing` detection ("third-year standing", program enrolment), credit-filter interpretation ("6 credits at the 3000 level in ..."), cross-subject refs such as `AP/ADMS/DEMS 2700`, conflict marking when a course has two differing passages (both are stored as separate rows, not yet flagged), eligibility evaluation (not built; the site never says whether someone is eligible). Coverage on the first 3,673 fetched courses (alphabetical, faculty AP only): see the methodology page for current numbers.
+
 ## Output: requirement tree
 
 ```

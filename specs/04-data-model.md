@@ -58,6 +58,18 @@ Primary source: Kuali program API (all faculties). Lassonde XLSX checklists atta
 ### program_requirement_group
 `program_id`, `label`, `year_hint`, `rule` (`all` | `choose_n` | `choose_credits` | `pool`), `items[]` (course ids or pool descriptors), `source_cell` (sheet/cell reference for XLSX).
 
+### As built (catalogue schema, M1 to M2)
+
+Tables in the published `catalogue` schema: `faculty`, `subject`, `course`, `course_variant`, `course_relation`, `requirement`, `course_unlock`, `catalogue_meta`, `build_issue`.
+
+- `course` carries provenance columns (`source_url`, `retrieved_at`, `calendar_year`, `parser_version`, `status`) and a generated `search` tsvector.
+- `course_variant`: one row per Kuali record (`pid`). A canonical id with several records (credit weight or language) has one primary variant (English first) plus linked alternates; there are 699 such ids in 2026-2027. `catalog_course_id` keeps York's raw id for audit.
+- `course_relation`: only `crosslist` and `exclusion` so far. `target_known` is false when the target is not in this catalogue (for example legacy `AK/` codes).
+- `requirement`: one row per labelled requirement section of a course (`prerequisite`, `corequisite`, `prereq_or_coreq`), with `tree` (jsonb, node schema in [06](06-prerequisite-engine.md)), `parse_status` (`structured` | `partial` | `unparsed`) and `raw_text`. A course can have several rows when York lists the passage more than once; none is merged.
+- `course_unlock`: reverse graph. `firm` is true when the prerequisite is a structured course node; false when the course was only mentioned inside text that is not fully interpreted (shown separately in the UI).
+- `catalogue_meta` holds catalogue id, calendar year, retrieval time, parser version and per-run parse counts. `build_issue` holds malformed ids and unknown relation targets found during the build.
+- Ids: canonical `FAC/SUBJ NNNN`; URL slug `FAC-SUBJ-NNNN`. Subject codes can be 2 to 6 letters; course numbers can end in a letter.
+
 ## Community entities
 
 ### review

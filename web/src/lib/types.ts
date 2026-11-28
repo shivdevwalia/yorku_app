@@ -36,7 +36,35 @@ export interface CourseRelation {
   sourceText: string;
 }
 
+export type ParseStatus = "structured" | "partial" | "unparsed";
+
+/** Requirement tree (specs/06). Leaves have `type`; groups have `op`. */
+export type ReqNode =
+  | { op: "all" | "any"; children: ReqNode[] }
+  | { type: "course"; id: string | null; text: string; resolved: boolean; min_grade?: string }
+  | { type: "gpa"; min: number; text: string }
+  | { type: "credits"; min: number; text: string; mentions?: string[] }
+  | { type: "permission"; text: string }
+  | { type: "equivalent"; text: string }
+  | { type: "standing"; text: string }
+  | { type: "unknown"; text: string; mentions?: string[] };
+
+export interface Requirement {
+  kind: "prerequisite" | "corequisite" | "prereq_or_coreq";
+  tree: ReqNode;
+  parseStatus: ParseStatus;
+  rawText: string;
+}
+
+export interface Unlock {
+  course: CourseSummary;
+  kind: string;
+  firm: boolean; // false = mentioned in text the parser did not structure
+}
+
 export interface CourseDetail extends CourseSummary {
+  requirements: Requirement[];
+  unlocks: Unlock[];
   description: string;
   rawRequirementText: string; // verbatim, never interpreted in M1
   language: string | null;
@@ -95,4 +123,26 @@ export function courseSlug(id: string): string {
 export function slugToId(slug: string): string | null {
   const m = /^([A-Za-z]{2})-([A-Za-z]{2,6})-(\d{4}[A-Za-z]?)$/.exec(slug);
   return m ? `${m[1].toUpperCase()}/${m[2].toUpperCase()} ${m[3].toUpperCase()}` : null;
+}
+
+export interface GraphNode extends CourseSummary {
+  parseStatus: ParseStatus | "none";
+}
+export interface GraphEdge {
+  from: string;
+  to: string;
+  kind: string;
+  firm: boolean;
+}
+export interface SearchHit {
+  id: string;
+  slug: string;
+  title: string;
+}
+export interface ParseReportRow {
+  faculty: string;
+  structured: number;
+  partial: number;
+  unparsed: number;
+  none: number;
 }

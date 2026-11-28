@@ -23,7 +23,7 @@ Plan for building the York course-discovery site (working title "YorkU Index"). 
 
 | ID | Decision | Blocks | Default if owner does not answer |
 | --- | --- | --- | --- |
-| DEC-1 | Stack (proposed: Next.js + TypeScript frontend, Python ETL, SQLite) | M1 | Use the proposal |
+| DEC-1 | Stack: Next.js + TypeScript, Python ETL, PostgreSQL | M1 | **Resolved 2026-11-28** by the owner (PostgreSQL instead of SQLite) |
 | DEC-2 | Product name | M1 public pages | Keep "YorkU Index" placeholder |
 | DEC-3 | How to get section data: ask Registrar / manual owner export / catalogue-only / crowdsource | M3 | Catalogue-only, plus send the Registrar request |
 | DEC-4 | Reviews: accounts or anonymous | M5 | Decide before M5 starts |
@@ -72,7 +72,7 @@ Depends on: DEC-1.
 | M1-1 | Project scaffold in the chosen layout; lint, type-check, and one smoke test wired up | Commands documented in `state.md`; they run clean |
 | M1-2 | `etl/fetch_catalogue`: pin catalogue ID, fetch Kuali index, fetch per-course details within a budget, write normalized records | Resumable; reports request count and failures; no raw responses committed |
 | M1-3 | Normalizer: canonical ids (`LE/EECS 2030`), whitespace and suffix handling, language and credit variants linked but not merged | Unit tests cover quirks listed in `specs/03-data-sources.md` |
-| M1-4 | Course schema, migrations, SQLite build, full-text index | Rebuild from scratch is deterministic |
+| M1-4 | Course schema, migrations, PostgreSQL versioned-schema build, full-text index | Rebuild from scratch is deterministic |
 | M1-5 | Provenance on every record: source URL, retrieved-at, calendar year, parser version | Visible in API and UI |
 | M1-6 | Validator and atomic publish: loss check (>10% course drop blocks), id drift, dangling refs, stale marking | A deliberately broken input is rejected in a test |
 | M1-7 | Read API: `/courses`, `/courses/{id}`, `/subjects`, `/terms` | Types shared with the frontend |

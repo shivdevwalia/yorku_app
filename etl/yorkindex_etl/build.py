@@ -17,7 +17,8 @@ from typing import Any
 import psycopg
 
 from . import PARSER_VERSION
-from .normalize import parse_course_id
+from .normalize import COURSE_REF, parse_course_id
+from .requirements import parse_requirement, references, split_sections
 
 LIVE = "catalogue"
 PREV = "catalogue_prev"
@@ -106,9 +107,15 @@ def load_into_schema(
         for (fac, code), name in sorted(subjects.items()):
             cur.execute("INSERT INTO subject (code, faculty_code, name) VALUES (%s, %s, %s)", (code, fac, name))
 
+        sections_by_course: dict[str, list[tuple[str, str, str]]] = {}
         for cid in sorted(groups):
             variants = groups[cid]
             p = pick_primary(variants)
+            # re-derive sections from the stored text so parser improvements apply without re-fetching
+            body, secs = split_sections(p["description"] + "\n" + p["raw_requirement_text"])
+            p = {**p, "description": body, "raw_requirement_text": "\n".join(c for _, _, c in secs)}
+            groups[cid] = [p if v["pid"] == p["pid"] else v for v in variants]
+            sections_by_course[cid] = secs
             cur.execute(
                 """INSERT INTO course (id, faculty_code, subject_code, number, level, title, credits,
                      language, description, raw_requirement_text, campuses, primary_pid, variant_count,
@@ -130,8 +137,13 @@ def load_into_schema(
         known = set(groups)
         seen_rel: set[tuple[str, str, str]] = set()
         for cid in sorted(groups):
-            p = pick_primary(groups[cid])
-            for r in p["relations"]:
+            rels = [
+                {"kind": kind, "target": f"{m[1]}/{m[2]} {m[3]}", "source_text": chunk}
+                for kind, text, chunk in sections_by_course[cid]
+                if kind in ("exclusion", "crosslist")
+                for m in COURSE_REF.finditer(text)
+            ]
+            for r in rels:
                 key = (cid, r["target"], r["kind"])
                 if key in seen_rel or r["target"] == cid:
                     continue
@@ -145,6 +157,42 @@ def load_into_schema(
                 if not is_known:
                     issues.append(("warning", "unknown_relation_target", f"{cid} -> {r['target']} ({r['kind']})"))
 
+        by_code: dict[tuple[str, str], list[str]] = {}
+        for cid in known:
+            fac_subj, num = cid.rsplit(" ", 1)
+            by_code.setdefault((fac_subj.split("/")[1], num), []).append(cid)
+
+        def resolve(fac: str | None, subj: str, num: str) -> str | None:
+            if fac:
+                cand = f"{fac}/{subj} {num}"
+                return cand if cand in known else None
+            c = by_code.get((subj, num), [])
+            return c[0] if len(c) == 1 else None  # ambiguous or unknown => unresolved
+
+        parse_counts = {"structured": 0, "partial": 0, "unparsed": 0}
+        unlock_rows: dict[tuple[str, str, str], bool] = {}
+        for cid in sorted(groups):
+            for ord_, (kind, text, _chunk) in enumerate(
+                sec for sec in sections_by_course[cid] if sec[0] in ("prerequisite", "corequisite", "prereq_or_coreq")
+            ):
+                req = parse_requirement(text, resolve)
+                parse_counts[req["parse_status"]] += 1
+                cur.execute(
+                    """INSERT INTO requirement (course_id, kind, ord, tree, parse_status, raw_text, parser_version)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+                    (cid, kind, ord_, json.dumps(req["tree"]), req["parse_status"], req["raw_text"], PARSER_VERSION),
+                )
+                firm, loose = references(req["tree"])
+                for ref, is_firm in [(x, True) for x in firm] + [(x, False) for x in loose]:
+                    if ref != cid:
+                        ukey = (ref, cid, kind)
+                        unlock_rows[ukey] = unlock_rows.get(ukey, False) or is_firm
+        for (frm, to, kind), is_firm in sorted(unlock_rows.items()):
+            cur.execute(
+                "INSERT INTO course_unlock (from_course, to_course, kind, firm) VALUES (%s,%s,%s,%s)",
+                (frm, to, kind, is_firm),
+            )
+
         cur.execute("UPDATE subject s SET course_count = (SELECT count(*) FROM course c WHERE c.subject_code = s.code AND c.faculty_code = s.faculty_code)")
         cur.execute("UPDATE faculty f SET course_count = (SELECT count(*) FROM course c WHERE c.faculty_code = f.code)")
         for k, v in {
@@ -154,6 +202,7 @@ def load_into_schema(
             "index_count": str(len(index)),
             "retrieved_at": meta["retrieved_at"],
             "parser_version": PARSER_VERSION,
+            "parse_counts": json.dumps(parse_counts),
             "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }.items():
             cur.execute("INSERT INTO catalogue_meta (key, value) VALUES (%s, %s)", (k, v))

@@ -2,6 +2,25 @@
 
 Route list with behaviour. Phase tags refer to [09-roadmap.md](09-roadmap.md). Placeholders in `{}`.
 
+## Build status (2026-11-28)
+
+| Route | State | Notes |
+| --- | --- | --- |
+| `/` | built | Hero search, catalogue stats, faculty cards, explore links |
+| `/courses` | built | Search (text and code prefix), faculty, subject, level, credits, sort, URL state, pagination. No term/campus/delivery filters (no data). No "has structured prerequisites" filter yet |
+| `/courses/{slug}` | built | Sections 1 to 6, 10, 11 below. Add to compare, tree link. Sections table, instructors, reviews not built (no data) |
+| `/subjects`, `/subjects/{code}` | built | Grouped by faculty; subject page lists courses and links to the chart. Program links wait for M4 |
+| `/tree/courses/{slug}` | built | Prerequisites left, courses that list it right, depth 1 to 3 (the graph does not group OR alternatives yet; the course page does, as "One of" blocks), dashed edges and boxes for loosely-mentioned or not-fully-interpreted rules, text version below the graph, forward column capped at 12 with a note |
+| `/chart` | built | Layered by level, dot colour by subject, outlined dot for not-fully-interpreted rules, capped at 300 courses per draw, table version below. Needs a faculty, subject or level filter |
+| `/compare` | built | 2 to 4 courses from the tray or `?ids=`; rows empty for all courses hidden; **no cell is highlighted as best** because no catalogue field has one better value |
+| `/methodology` | built | Includes per-faculty interpretation coverage |
+| `/about`, `/privacy`, `/terms`, `/disclaimer`, `/report` | built | Report channel not configured (`NEXT_PUBLIC_REPORT_URL`); the page says so |
+| `/tree/programs`, `/timetable`, `/planner`, `/instructors`, `/assistant` | not built | Need M3 data (DEC-3), M4 or later |
+
+Chrome as built: sticky header, global search palette (Ctrl or Cmd+K, combobox with arrow keys and Enter, falls back to the directory), theme toggle (system by default, remembered choice, no flash), compare tray (browser-local), skip link, footer with freshness and disclaimer. Not built: breadcrumb on every page (course, tree and subject pages have one), version in footer.
+
+Verified: pages and API return 200 with real data; screenshots checked for home, course, tree and chart at desktop width in light theme. Not verified: dark theme visually, real phone width, screen reader and full keyboard walk.
+
 ## Global chrome (all pages)
 
 - Header: logo, nav (Explore, Plan, About), global search, Report button, theme toggle.

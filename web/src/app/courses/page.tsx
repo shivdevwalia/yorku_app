@@ -30,6 +30,7 @@ export default async function Courses({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <h1>Courses</h1>
+      <p className="muted">Filters live in the URL, so you can share or bookmark any search.</p>
       <form method="get" role="search" className="filters" aria-label="Filter courses">
         <label className="search">
           Search
@@ -88,10 +89,12 @@ export default async function Courses({ searchParams }: { searchParams: SP }) {
             {q.q && <option value="relevance">Relevance</option>}
           </select>
         </label>
-        <button type="submit">Apply</button>
-        <Link className="btn secondary" href="/courses">
-          Clear
-        </Link>
+        <div className="actions">
+          <button type="submit">Apply</button>
+          <Link className="btn secondary" href="/courses">
+            Clear
+          </Link>
+        </div>
       </form>
       <p role="status" aria-live="polite">
         {result.total.toLocaleString()} {result.total === 1 ? "course" : "courses"}
@@ -100,26 +103,17 @@ export default async function Courses({ searchParams }: { searchParams: SP }) {
       {result.items.length === 0 ? (
         <p>No courses match. Try fewer filters or a different keyword.</p>
       ) : (
-        <table className="courses">
-          <thead>
-            <tr>
-              <th scope="col">Code</th>
-              <th scope="col">Title</th>
-              <th scope="col">Credits</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.items.map((c) => (
-              <tr key={c.id}>
-                <td className="code">{c.id}</td>
-                <td>
-                  <Link href={`/courses/${c.slug}`}>{c.title}</Link>
-                </td>
-                <td>{c.credits ?? "unknown"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="course-list">
+          {result.items.map((c) => (
+            <li key={c.id}>
+              <Link className="course-row" href={`/courses/${c.slug}`}>
+                <span className="code">{c.id}</span>
+                <span>{c.title}</span>
+                <span className="meta">{c.credits ? `${c.credits} cr` : "credits unknown"}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
       {pages > 1 && (
         <nav className="pager" aria-label="Pagination">

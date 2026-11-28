@@ -87,3 +87,27 @@ CREATE TABLE build_issue (
   code text NOT NULL,
   detail text NOT NULL
 );
+
+-- Structured requirements (specs/06). raw_text is always kept; parse_status says how far to trust tree.
+CREATE TABLE requirement (
+  id serial PRIMARY KEY,
+  course_id text NOT NULL REFERENCES course(id),
+  kind text NOT NULL CHECK (kind IN ('prerequisite', 'corequisite', 'prereq_or_coreq')),
+  ord smallint NOT NULL,
+  tree jsonb NOT NULL,
+  parse_status text NOT NULL CHECK (parse_status IN ('structured', 'partial', 'unparsed')),
+  raw_text text NOT NULL,
+  parser_version text NOT NULL
+);
+CREATE INDEX requirement_course_idx ON requirement (course_id);
+
+-- Reverse graph: from_course is required by to_course. firm = a structured course node;
+-- not firm = the course was only mentioned inside text the parser did not structure.
+CREATE TABLE course_unlock (
+  from_course text NOT NULL REFERENCES course(id),
+  to_course text NOT NULL REFERENCES course(id),
+  kind text NOT NULL,
+  firm boolean NOT NULL,
+  PRIMARY KEY (from_course, to_course, kind)
+);
+CREATE INDEX course_unlock_to_idx ON course_unlock (to_course);
