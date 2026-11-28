@@ -13,7 +13,7 @@ Help York undergraduates choose courses and plan terms with accurate, fast, hone
 | Student comparing two courses or instructors | Side-by-side facts and reviews |
 | Instructor / York staff | Correct or remove their data |
 
-Primary scope: York undergraduate courses. The previous build covered Lassonde only; this build targets **all faculties**, phased (see roadmap).
+Scope: **all of York's undergraduate faculties** (AP, AS, ED, ES/EU, FA, GL, HH, LE, LW, SB, SC and others present in the catalogue), 10,612 courses and 155 programs in the 2026-2027 catalogue. Nothing is Lassonde-only. The previous build covered Lassonde only; do not reuse its Lassonde-specific assumptions. Graduate programs stay out of scope.
 
 ## Feature list
 

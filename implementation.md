@@ -5,6 +5,7 @@ Plan for building the York course-discovery site (working title "YorkU Index"). 
 - **Live progress lives in [`state.md`](state.md), not here.** This file changes only when the plan changes.
 - Requirements and behavior: [`specs/`](specs/00-overview.md). If this plan and a spec disagree, stop and record it in `state.md` under Open items.
 - Source inventory: [`SOURCES.md`](SOURCES.md). M0 findings: [`specs/11-m0-source-verification.md`](specs/11-m0-source-verification.md).
+- **Scope: all of York's undergraduate faculties (owner decision, 2026-11-28).** Nothing is Lassonde-only. Quality is checked per faculty, and every coverage report lists faculties separately.
 
 ## Ground rules
 
@@ -81,7 +82,7 @@ Depends on: DEC-1.
 
 Parallelizable: M1-2/M1-3 with M1-1 once scaffold exists; M1-8/M1-9 after M1-7.
 
-Exit: 50-course spot check against the official calendar shows no data errors; unknowns labeled; commands in `state.md` pass.
+Exit: spot check against the official calendar of at least 5 courses from **each** faculty in the catalogue (including small ones such as SB, LW, ED, EU), at least 50 in total, shows no data errors; unknowns labeled; commands in `state.md` pass.
 
 ## Milestone M2: Requirements and trees
 
@@ -91,7 +92,7 @@ Depends on: M1.
 
 | Task | Description | Acceptance |
 | --- | --- | --- |
-| M2-1 | Gold set: at least 12 hand-labelled requirement cases from `specs/06` (satisfied, unsatisfied, unknown) | Fixtures committed with expected trees |
+| M2-1 | Gold set: at least 12 hand-labelled requirement cases from `specs/06` (satisfied, unsatisfied, unknown), **drawn from at least 6 different faculties** (the seed cases are mostly Lassonde and Math) | Fixtures committed with expected trees |
 | M2-2 | Deterministic parser: section splitting, course reference extraction, AND/OR, n-of, credits, grade minimum, GPA, permission | Passes the gold set; ambiguity rules from `specs/06` enforced |
 | M2-3 | Parse status per requirement: structured, partial, unparsed; raw text always kept | Schema enforces it |
 | M2-4 | LLM fallback (only if DEC-6 allows): schema-validated JSON, every emitted course id must appear in source text | Rejections logged; offline only |
@@ -100,7 +101,7 @@ Depends on: M1.
 | M2-7 | Course tree page: prerequisites left, unlocks right, OR groups grouped, depth control, text-equivalent nested list | Keyboard and screen-reader usable |
 | M2-8 | **Course relationship chart** (all courses, or by subject/level/program filter): nodes by course, edges from prerequisite to unlocked course, grouped by level, colored by subject, unknown nodes distinct | Filterable; text/table alternative; states clearly that it is not an eligibility calculator |
 | M2-9 | Subject pages | Link to related programs when M4 exists |
-| M2-10 | Parse-quality report: percent structured, partial, unparsed; unresolved references | Generated per run |
+| M2-10 | Parse-quality report: percent structured, partial, unparsed; unresolved references; **broken down per faculty** | Generated per run |
 
 Seed for M2-8 before the parser is done: the previous build's parsed Lassonde data (about 428 courses, reference-level edges only) may be used for a prototype. It lived in a gitignored local snapshot and is not a cleared dataset.
 
@@ -132,13 +133,15 @@ Depends on: M2; instructors also depend on DEC-3.
 
 | Task | Description | Acceptance |
 | --- | --- | --- |
-| M4-1 | Program ingestion from the Lassonde checklists hub: discover links from the page, parse XLSX from ZIP/XML, keep sheet and cell provenance, pools stay pools | 33 XLSX parse; 2 PDFs listed as unsupported, never substituted |
-| M4-2 | Other faculties' program pages from the calendar (parsing approach decided with the owner) | Documented coverage list |
-| M4-3 | Program tree pages with picker, either/or groups, sequencing labelled "suggested", share link | Matches `specs/05` |
+| M4-1 | Program ingestion for **all faculties** from the Kuali program API: index (155 programs), per-program detail (nested variants, 967), within a request budget; keep raw requirement text and provenance | All programs and variants stored; per-faculty counts match the index; no raw responses committed |
+| M4-2 | Program requirement parser: group rules (`all`, `n_of`, `credits` from a filter), GPA gates, faculty-rule pointers, unknown text kept | Gold set of at least 12 programs spanning at least 6 faculties; ambiguous rules become `unknown`, not guesses |
+| M4-3 | Program tree pages with picker (by faculty and degree), either/or groups, sequencing labelled "suggested" where a source gives it, share link | Matches `specs/05`; unparsed variants shown verbatim and labelled |
+| M4-3b | Lassonde XLSX checklists as supplementary source: discover links from the hub, parse from ZIP/XML, pools stay pools; cross-check against the Kuali parse and record conflicts | 33 XLSX parse; 2 PDFs listed as unsupported; conflicts surfaced, never silently overridden |
+| M4-3c | Per-faculty program coverage report (structured / partial / unparsed) published on the methodology page | Generated per run |
 | M4-4 | Instructor directory and profiles (only with section data) | Takedown flow live at launch |
 | M4-5 | Takedown and correction process: hide, delete history, purge caches | Test proves derived data is purged |
 
-Exit: all XLSX checklists render with no inferred or substituted content.
+Exit: every program variant in every faculty renders with no inferred or substituted content; parse coverage is reported per faculty.
 
 ## Milestone M5: Community and planning depth
 

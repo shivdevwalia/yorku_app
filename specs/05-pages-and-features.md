@@ -52,7 +52,7 @@ Course list for the subject, short description, link to program pages that use i
 - Program picker grouped by faculty/degree; deep-linkable.
 - Core courses, either/or groups, pools shown as pools with an inspectable list, optional items distinguished, year sequencing labelled "suggested".
 - Click a course to highlight prerequisites and unlocks within the program.
-- Programs in unsupported formats (e.g. the PDF-only checklists) are listed with a clear "not yet supported" message. Never substitute another program or infer from filenames.
+- Covers every York faculty. Program variants whose requirement text is not (fully) parsed are listed with a "partly interpreted" or "not interpreted" label and the original text. Never substitute another program or infer from titles or filenames.
 - Share link.
 
 ## `/timetable` (M3)

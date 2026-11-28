@@ -11,6 +11,8 @@ Official York University sources for the app, collected from the previous build 
 - Course index: https://york.kuali.co/api/v1/catalog/courses/691dc968c6306e23358308fc
 - Lassonde-filtered index: https://york.kuali.co/api/v1/catalog/courses/691dc968c6306e23358308fc?q=LE%2F
 - Course detail (per course): `https://york.kuali.co/api/v1/catalog/course/{catalogId}/{pid}`. Descriptions contain the prerequisite text.
+- Program index (all faculties, 155 programs): `https://york.kuali.co/api/v1/catalog/programs/691dc968c6306e23358308fc`
+- Program detail (per program, includes nested degree variants with requirement text): `https://york.kuali.co/api/v1/catalog/program/{catalogId}/{pid}`
 - 2026–2027 catalog ID: `691dc968c6306e23358308fc` (changes each academic year)
 
 ### Lassonde program checklists

@@ -32,6 +32,22 @@ Run 2026-11-28 against the sources in [`/SOURCES.md`](../SOURCES.md). Anonymous 
 - The search is a stateful WebObjects form: GET the page to obtain a session id and form action, POST faculty selection (which fills the subject list), then POST faculty + subject index + optional number + year-level index. Session-bound URLs must not be stored.
 - Faculty list on that form: AK, AP, AS, ED, ES, EU, FA, GL, GS, HH, LE, LW, SB, SC. Lassonde subject list: CCCC, CIVL, COOP, CSSD, DIGT, EECS, ENG, ESSE, MECH, TECL, TRON.
 
+## Addendum: program data for all faculties (2026-11-28, later in the same session)
+
+Triggered by the owner's decision that the site covers all of York, not only Lassonde. Three more anonymous requests.
+
+| Source | URL | Result |
+| --- | --- | --- |
+| Kuali program index | `york.kuali.co/api/v1/catalog/programs/691dc968c6306e23358308fc` | 200 JSON, 323 KB. **155 programs across 10 faculties**: AP 69, GL 21, SC 18, LE 17, FA 10, HH 9, EU 6, ED 3, SB 1, LW 1. Nested **967 degree variants** (e.g. "Actuarial Science - Bachelor of Arts - Honours") |
+| Kuali program detail | `.../catalog/program/{catalogId}/{pid}` | 200 JSON, 78 KB for one program. Fields per variant include `creditCompletionRequirements` (~13 KB of nested rule text), `degreeRequirements` (often a pointer to the Faculty Rules section), `graduationRequirements` (e.g. honours GPA gate), `admissionsRequirements`, `continuingRequirements`, `credentialEarned`, `campusLocation`, `courseAvailabilityOffreDeCours` |
+| Other path shapes | `public/programs/...`, `program/{catalogId}` (no pid), `specialization/...` | 401 or 404: not usable. Variants come nested inside the program detail |
+
+Consequences:
+- Program trees (M4) can cover every faculty from one source, not only the Lassonde spreadsheets. The spreadsheets become a supplementary source.
+- Fetching all programs is about 155 detail requests, small and well within a budget.
+- Requirement text is free text with nested "complete all/any of the following" structure and credit-count rules. It needs the engine in [06-prerequisite-engine.md](06-prerequisite-engine.md), extended with group rules. Faculty-wide rules are referenced, not included.
+- Not yet checked: how consistent the text structure is across faculties, how many variants parse cleanly, and whether the program index omits non-calendar programs.
+
 ## Conclusions for the spec
 
 1. **M1 is fully unblocked** and larger than assumed: the Kuali index already covers all undergraduate faculties, so the all-faculties launch is realistic.
