@@ -120,8 +120,7 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 
 ## Commands
 
-Windows; use Node 22 (`C:\Program Files
-odejs`), the nvm default is Node 10 and will not work.
+Windows; use Node 22 (`C:/Program Files/nodejs`), the nvm default is Node 10 and will not work.
 
 | Purpose | Command | Result 2026-11-28 |
 | --- | --- | --- |
