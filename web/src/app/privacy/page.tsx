@@ -4,7 +4,7 @@ export const metadata: Metadata = { title: "Privacy" };
 
 export default function Page() {
   return (
-    <div className="prose">
+    <div className="prose read">
       <h1>Privacy</h1>
 
 <p>This version does not ask for an account, does not set cookies, and does not run analytics or advertising trackers.</p>

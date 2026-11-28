@@ -1,6 +1,6 @@
 # Implementation plan
 
-Plan for building the York course-discovery site (working title "YorkU Index"). It turns the specs in [`specs/`](specs/00-overview.md) into ordered, checkable tasks.
+Plan for building the York course-discovery site (product name "YorkU Navigator"). It turns the specs in [`specs/`](specs/00-overview.md) into ordered, checkable tasks.
 
 - **Live progress lives in [`state.md`](state.md), not here.** This file changes only when the plan changes.
 - Requirements and behavior: [`specs/`](specs/00-overview.md). If this plan and a spec disagree, stop and record it in `state.md` under Open items.
@@ -24,7 +24,7 @@ Plan for building the York course-discovery site (working title "YorkU Index"). 
 | ID | Decision | Blocks | Default if owner does not answer |
 | --- | --- | --- | --- |
 | DEC-1 | Stack: Next.js + TypeScript, Python ETL, PostgreSQL | M1 | **Resolved 2026-11-28** by the owner (PostgreSQL instead of SQLite) |
-| DEC-2 | Product name | M1 public pages | Keep "YorkU Index" placeholder |
+| DEC-2 | Product name: **YorkU Navigator** | M1 public pages | Resolved 2026-11-28 by the owner |
 | DEC-3 | How to get section data: ask Registrar / manual owner export / catalogue-only / crowdsource | M3 | Catalogue-only, plus send the Registrar request |
 | DEC-4 | Reviews: accounts or anonymous | M5 | Decide before M5 starts |
 | DEC-5 | Rights: public display, redistribution, retention of York data | Public launch, raw-data retention | Retain parsed fields and provenance only; link to official pages |

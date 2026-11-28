@@ -4,7 +4,7 @@ export const metadata: Metadata = { title: "Disclaimer" };
 
 export default function Page() {
   return (
-    <div className="prose">
+    <div className="prose read">
       <h1>Disclaimer</h1>
 
 <p>This is an unofficial site and is not affiliated with York University. It is not academic advice and not an eligibility checker. Requirements are shown as published and are not interpreted.</p>

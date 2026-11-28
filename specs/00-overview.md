@@ -1,4 +1,4 @@
-# YorkU Index — Overview (working title)
+# YorkU Navigator — Overview
 
 A student-built course-discovery site for York University, modelled on [UofT Index](https://uoftindex.com). It collects what an upper-year student would tell you (course info, prerequisites, who teaches it, how hard it is, how to plan) into one fast, simple site.
 

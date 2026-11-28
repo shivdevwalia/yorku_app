@@ -176,3 +176,16 @@ def test_requirements_and_reverse_graph_are_stored(tmp_path):
         assert ("SC/MATH 1000", "SC/MATH 3000", False) in unlocks
         # the exclusion written in the same paragraph is a relation, not a requirement
         assert c.execute("select count(*) from catalogue.course_relation where kind='exclusion' and from_course='SC/MATH 2000'").fetchone()[0] == 1
+
+
+def test_same_subject_code_in_two_faculties(tmp_path):
+    a = _detail("a", "SC/MATH1000", "Calc")
+    b = _detail("b", "SC/MATH2000", "Next")
+    g = _detail("g", "GL/MATH1000", "Calcul")
+    g["faculty"], g["course_id"] = "GL", "GL/MATH 1000"
+    g["catalog_course_id"] = "GL/MATH1000"
+    _write(tmp_path, [a, b, g])
+    build_and_publish(URL, tmp_path, stamp="f1")
+    with psycopg.connect(URL) as c:
+        assert c.execute("select count(*) from catalogue.subject where code='MATH'").fetchone()[0] == 2
+        assert c.execute("select count(*) from catalogue.course").fetchone()[0] == 3

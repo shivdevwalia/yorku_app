@@ -14,7 +14,7 @@ export default async function Report({ searchParams }: { searchParams: SP }) {
   const page = safePath((await searchParams).page);
   const url = process.env.NEXT_PUBLIC_REPORT_URL;
   return (
-    <div className="prose">
+    <div className="prose read">
       <h1>Report a problem</h1>
       <p>Found a wrong code, title, credit value or missing text? Compare with the official calendar first, then report it.</p>
       {page && (

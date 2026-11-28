@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { StatusBadge } from "@/components/StatusBadge";
 import { getParseReport } from "@/lib/graph";
 import { catalogueReady } from "@/lib/queries";
 
@@ -8,8 +10,9 @@ export const metadata: Metadata = { title: "Methodology" };
 export default async function Methodology() {
   const report = (await catalogueReady()) ? await getParseReport() : [];
   return (
-    <div className="prose">
-      <h1>Methodology</h1>
+    <div className="prose read">
+      <Breadcrumb items={[{ label: "Methodology" }]} />
+      <h1>How YorkU Navigator works</h1>
 
       <h2>Where the data comes from</h2>
       <p>
@@ -35,7 +38,8 @@ export default async function Methodology() {
         <li>Credit exclusions and cross-lists are separate lists. A cross-list is not an exclusion.</li>
       </ul>
 
-      <h2>How requirements are interpreted</h2>
+      <h2 id="interpretation">How requirements are interpreted</h2>
+      <p><StatusBadge status="structured" /> <StatusBadge status="partial" /> <StatusBadge status="unparsed" /></p>
       <p>
         A rule-based parser reads course codes, <em>and</em>/<em>or</em>, lists, parentheses, minimum grades and
         permission clauses. It is deliberately cautious:
@@ -56,7 +60,7 @@ export default async function Methodology() {
 
       {report.length > 0 && (
         <>
-          <h2>Interpretation coverage by faculty</h2>
+          <h2 id="coverage">Interpretation coverage by faculty</h2>
           <p className="muted">
             Per course: Interpreted means every requirement of the course was fully interpreted. None means the
             catalogue lists no prerequisite or corequisite text.
@@ -85,7 +89,7 @@ export default async function Methodology() {
                       <td>{r.unparsed}</td>
                       <td>{r.none}</td>
                       <td>
-                        <div className="bar-cell" role="img" aria-label={`${Math.round(pct(r.structured))}% interpreted of courses with requirements`}>
+                        <div className="cov" role="img" aria-label={`${Math.round(pct(r.structured))}% interpreted of courses with requirements`}>
                           <i className="s" style={{ width: `${pct(r.structured)}%` }} />
                           <i className="p" style={{ width: `${pct(r.partial)}%` }} />
                           <i className="u" style={{ width: `${pct(r.unparsed)}%` }} />

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { ChartGraph } from "@/components/ChartGraph";
+import { GraphLegend } from "@/components/TreeGraph";
 import { getChartGraph } from "@/lib/graph";
 import { parseCourseQuery } from "@/lib/params";
 import { catalogueReady, listFaculties } from "@/lib/queries";
@@ -13,7 +15,13 @@ export default async function Chart({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  if (!(await catalogueReady())) return <p className="notice">The catalogue has not been loaded yet.</p>;
+  if (!(await catalogueReady()))
+    return (
+      <div className="callout warn" role="status">
+        <h2>The catalogue isn&apos;t loaded yet.</h2>
+        <p>Load the catalogue and refresh.</p>
+      </div>
+    );
   const q = parseCourseQuery(await searchParams);
   const faculties = await listFaculties();
   const hasFilter = !!(q.faculty || q.subject || q.level);
@@ -21,13 +29,11 @@ export default async function Chart({
   const linked = data ? new Set(data.edges.flatMap((e) => [e.from, e.to])) : new Set<string>();
   return (
     <>
+      <Breadcrumb items={[{ label: "Course chart" }]} />
       <h1>Course chart</h1>
-      <p className="muted prose">
-        How courses lead to each other, drawn by level. Pick a faculty or subject to draw it. This is a map of what the
-        catalogue says, not an eligibility calculator.
-      </p>
-      <form method="get" className="filters" aria-label="Chart filters">
-        <label>
+      <p className="muted">Each dot is a course. Columns are levels, colour is subject. Up to 300 courses per drawing.</p>
+      <form method="get" className="controls" aria-label="Chart filters">
+        <label className="field">
           Faculty
           <select name="faculty" defaultValue={q.faculty ?? ""}>
             <option value="">Any</option>
@@ -38,11 +44,11 @@ export default async function Chart({
             ))}
           </select>
         </label>
-        <label>
+        <label className="field">
           Subject code
-          <input name="subject" defaultValue={q.subject ?? ""} placeholder="e.g. EECS" maxLength={6} />
+          <input name="subject" type="text" defaultValue={q.subject ?? ""} placeholder="e.g. EECS" maxLength={6} />
         </label>
-        <label>
+        <label className="field">
           Level
           <select name="level" defaultValue={q.level ?? ""}>
             <option value="">All levels</option>
@@ -53,24 +59,28 @@ export default async function Chart({
             ))}
           </select>
         </label>
-        <div className="actions">
-          <button type="submit">Draw chart</button>
-        </div>
+        <button className="btn" type="submit" style={{ alignSelf: "end" }}>
+          Draw chart
+        </button>
       </form>
 
-      {!data && <p className="notice">Choose a faculty, subject or level to draw the chart.</p>}
+      {!data && (
+        <div className="callout" role="status">
+          <h2>Choose what to draw.</h2>
+          <p>A chart of every course would be unreadable. Pick a faculty, a subject or a level.</p>
+        </div>
+      )}
       {data && (
         <>
           <p role="status">
-            {data.nodes.length} courses drawn
-            {data.total > data.limit && ` (first ${data.limit} of ${data.total}; narrow the filter to see the rest)`},{" "}
-            {data.edges.length} links.
+            {data.nodes.length} courses drawn, {data.edges.length} links.
           </p>
-          <div className="legend" aria-hidden="true">
-            <span>Dot colour: subject</span>
-            <span>Outlined dot: requirements not fully interpreted</span>
-            <span>Dashed line: only mentioned in text that is not fully interpreted</span>
-          </div>
+          {data.total > data.limit && (
+            <div className="callout" role="status">
+              Showing the first {data.limit} of {data.total} matching courses. Narrow by subject or level to see all of them.
+            </div>
+          )}
+          <GraphLegend chart />
           {data.nodes.length > 0 && <ChartGraph nodes={data.nodes} edges={data.edges} />}
           <h2>Table version</h2>
           <div className="table-scroll">

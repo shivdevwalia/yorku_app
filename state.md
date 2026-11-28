@@ -34,7 +34,7 @@ Milestone **M0** (source verification) is mostly complete. Next: owner decisions
 | ID | Decision | Status | Answer / date |
 | --- | --- | --- | --- |
 | DEC-1 | Stack | **resolved** | 2026-11-28, owner: Next.js + TypeScript frontend, Python ETL, **PostgreSQL** (not SQLite) for scale; full-text search via Postgres `tsvector` |
-| DEC-2 | Product name (placeholder "YorkU Index") | open | |
+| DEC-2 | Product name | **resolved** | 2026-11-28, owner: "YorkU Navigator" (replaces placeholder "YorkU Index"; trademark check not done) |
 | DEC-3 | Section-data route: Registrar request / manual owner export / catalogue-only / crowdsource | open | Owner 2026-11-28: proceed catalogue-only, local only; M3 sections stay blocked |
 | DEC-4 | Reviews: accounts vs anonymous | open | Needed before M5 |
 | DEC-5 | Rights: public display, redistribution, retention | open | Owner states they are authorized to access York sites; republication rights not settled |
@@ -136,6 +136,14 @@ Windows; use Node 22 (`C:/Program Files/nodejs`), the nvm default is Node 10 and
 ## Session log
 
 Newest first. Each entry: date, session label, what was done, files touched, validation, handoff.
+
+### 2026-11-28 | Navigator redesign (owner: take inspiration from uoftindex, not a copy; name it YorkU Navigator; use a designer agent)
+- Owner chose the name YorkU Navigator (DEC-2 resolved). A designer subagent wrote `docs/design/ui-design-brief.md` (about 890 lines: brand, tokens with computed contrast, components, pages, graph spec, copy, accessibility, plan). I then implemented most of it in `web/`.
+- Found and fixed while testing with more data: `subject.code` was the primary key but codes repeat across faculties (AP/ECON and GL/ECON) so the build crashed; now `(faculty_code, code)` (regression test added). `splitlines()` split JSONL records on Unicode line separators inside strings; now splits on newline only.
+- Validation (seen): ETL `pytest` 49 passed, `ruff` and `mypy` clean; web `lint`, `typecheck`, `vitest` (8) and `next build` pass. All pages 200 on a 7,259-course partial catalogue (5 faculties so far). Screenshots viewed (light theme): home with the animated route hero, directory, course page, route map, chart, course page at 500 px width.
+- Not verified: dark theme (the headless browser would not switch colour scheme), true 360 px phone width (headless Edge minimum is about 500 px), keyboard-only and screen-reader pass, contrast ratios on rendered pages (the brief's numbers are the designer's calculations, not re-measured), the Ctrl+K palette and filter sheet in a real browser.
+- Not implemented from the brief: see the list at the end of the "Build status" section in `specs/05`.
+- Handoff: fetch still running in the background. When details.jsonl has 10,612 lines, run `publish`, re-check the methodology coverage table, then M2-1 gold set and the 50-course spot check.
 
 ### 2026-11-28 | M2 build and UI redesign (owner: "build everything we can, make the UI beautiful, update the specs")
 - Parser, reverse graph, parse status: `etl/yorkindex_etl/requirements.py`, `build.py`, `schema.sql` (`requirement`, `course_unlock`). Sections are now found anywhere in the text (the first version only matched line starts and missed exclusions written mid-line).

@@ -39,7 +39,7 @@ def _ident(name: str) -> str:
 
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").split(chr(10)) if x.strip()]
 
 
 def _calendar_year(meta: dict[str, Any]) -> str:

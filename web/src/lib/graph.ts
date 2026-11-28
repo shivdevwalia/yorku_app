@@ -166,3 +166,24 @@ export async function getParseReport(): Promise<ParseReportRow[]> {
   );
   return r.rows as ParseReportRow[];
 }
+
+/** One real five-course prerequisite chain, for the home page illustration. null if none exists. */
+export async function getExampleChain(): Promise<string[] | null> {
+  try {
+    const r = await pool().query(
+      `SELECT a.from_course AS c1, a.to_course AS c2, b.to_course AS c3, c.to_course AS c4, d.to_course AS c5
+         FROM catalogue.course_unlock a
+         JOIN catalogue.course_unlock b ON b.from_course = a.to_course AND b.firm AND b.kind = 'prerequisite'
+         JOIN catalogue.course_unlock c ON c.from_course = b.to_course AND c.firm AND c.kind = 'prerequisite'
+         JOIN catalogue.course_unlock d ON d.from_course = c.to_course AND d.firm AND d.kind = 'prerequisite'
+        WHERE a.firm AND a.kind = 'prerequisite'
+          AND a.from_course < a.to_course
+        ORDER BY a.from_course, a.to_course LIMIT 1`,
+    );
+    if (!r.rows.length) return null;
+    const x = r.rows[0] as Record<string, string>;
+    return [x.c1, x.c2, x.c3, x.c4, x.c5];
+  } catch {
+    return null;
+  }
+}

@@ -47,13 +47,20 @@ export function ChartGraph({ nodes, edges }: { nodes: GraphNode[]; edges: GraphE
           <a key={p.id} href={`/tree/courses/${p.slug}`}>
             <title>{`${p.id} ${p.title}`}</title>
             <g className={connected.has(p.id) ? "cnode" : "cnode lonely"}>
-              <circle
-                cx={p.x + 6}
-                cy={p.y + 8}
-                r={5}
-                style={{ fill: `hsl(${subjectHue(p.subject)} 65% 50%)` }}
-                className={p.parseStatus === "partial" || p.parseStatus === "unparsed" ? "unk-dot" : ""}
-              />
+              {(() => {
+                const unc = p.parseStatus === "partial" || p.parseStatus === "unparsed";
+                const subj = `hsl(${subjectHue(p.subject)} var(--subj-s) var(--subj-l))`;
+                return (
+                  <circle
+                    cx={p.x + 6}
+                    cy={p.y + 8}
+                    r={5}
+                    style={unc ? { fill: "var(--surface)", stroke: subj } : { fill: subj }}
+                    strokeWidth={unc ? 2.5 : 0}
+                    strokeDasharray={p.parseStatus === "unparsed" ? "3 2" : undefined}
+                  />
+                );
+              })()}
               <text x={p.x + 16} y={p.y + 12} className="c-label">
                 {p.id}
               </text>

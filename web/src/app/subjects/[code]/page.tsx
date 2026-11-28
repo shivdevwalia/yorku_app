@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { CourseRow } from "@/components/CourseRow";
+import { Pagination } from "@/components/Pagination";
 import { notFound } from "next/navigation";
 import { getSubject } from "@/lib/graph";
 import { listCourses } from "@/lib/queries";
@@ -28,14 +31,11 @@ export default async function SubjectPage({
   const main = entries[0];
   return (
     <>
-      <p className="crumbs">
-        <Link href="/subjects">Subjects</Link> / {main.faculty}
-      </p>
-      <h1>
-        {main.code} <span className="muted">{main.name}</span>
-      </h1>
+      <Breadcrumb items={[{ label: "Subjects", href: "/subjects" }, { label: main.code }]} />
+      <p className="eyebrow">{main.facultyName ?? main.faculty}</p>
+      <h1>{main.name ?? main.code}</h1>
       <p className="muted">
-        {main.facultyName ?? main.faculty}. {result.total} courses.
+        <span className="mono">{main.code}</span> · {result.total} courses.
         {entries.length > 1 && " This code is used by more than one faculty."}
       </p>
       <p>
@@ -45,32 +45,10 @@ export default async function SubjectPage({
       </p>
       <ul className="course-list">
         {result.items.map((c) => (
-          <li key={c.id}>
-            <Link className="course-row" href={`/courses/${c.slug}`}>
-              <span className="code">{c.id}</span>
-              <span>{c.title}</span>
-              <span className="meta">{c.credits ? `${c.credits} cr` : "credits unknown"}</span>
-            </Link>
-          </li>
+          <CourseRow key={c.id} c={c} />
         ))}
       </ul>
-      {pages > 1 && (
-        <nav className="pager" aria-label="Pagination">
-          {page > 1 && (
-            <Link className="btn secondary" href={`?page=${page - 1}`}>
-              Previous
-            </Link>
-          )}
-          <span>
-            Page {page} of {pages}
-          </span>
-          {page < pages && (
-            <Link className="btn secondary" href={`?page=${page + 1}`}>
-              Next
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pagination page={page} pages={pages} href={(p) => `?page=${p}`} />
     </>
   );
 }

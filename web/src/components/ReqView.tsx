@@ -1,21 +1,14 @@
 import Link from "next/link";
-import { courseSlug, type ParseStatus, type ReqNode, type Requirement } from "@/lib/types";
+import { courseSlug, type ReqNode, type Requirement } from "@/lib/types";
+import { StatusBadge } from "./StatusBadge";
 
-export const STATUS_LABEL: Record<ParseStatus, string> = {
-  structured: "Interpreted",
-  partial: "Partly interpreted",
-  unparsed: "Not interpreted",
-};
+export { STATUS_LABEL, StatusBadge } from "./StatusBadge";
 
 const KIND_LABEL: Record<Requirement["kind"], string> = {
-  prerequisite: "Prerequisite",
-  corequisite: "Corequisite",
+  prerequisite: "Prerequisites",
+  corequisite: "Corequisites",
   prereq_or_coreq: "Prerequisite or corequisite",
 };
-
-export function StatusBadge({ status }: { status: ParseStatus }) {
-  return <span className={`badge status-${status}`}>{STATUS_LABEL[status]}</span>;
-}
 
 function Leaf({ node }: { node: Exclude<ReqNode, { op: unknown }> }) {
   switch (node.type) {
@@ -31,58 +24,85 @@ function Leaf({ node }: { node: Exclude<ReqNode, { op: unknown }> }) {
               {node.id ?? node.text}
             </span>
           )}
-          {node.min_grade && <span className="chip">min grade {node.min_grade}</span>}
-          {!node.resolved && <span className="muted"> (outside this catalogue)</span>}
+          {node.min_grade && <span className="chip grade">≥ {node.min_grade}</span>}
+          {!node.resolved && <span className="t">outside this catalogue</span>}
         </span>
       );
     case "gpa":
-      return <span className="req-leaf">GPA of at least {node.min} <span className="muted">(as stated)</span></span>;
+      return (
+        <span className="req-leaf">
+          <span className="chip gpa">Minimum GPA {node.min}</span>
+        </span>
+      );
     case "credits":
-      return <span className="req-leaf">{node.text} <span className="chip">credit rule, not interpreted</span></span>;
+      return (
+        <span className="req-leaf">
+          {node.text}
+          <span className="chip unknown">rule not checked</span>
+        </span>
+      );
     case "permission":
-      return <span className="req-leaf">{node.text} <span className="chip">cannot be checked</span></span>;
+      return (
+        <span className="req-leaf">
+          <span className="chip perm">{node.text.charAt(0).toUpperCase() + node.text.slice(1)}</span>
+        </span>
+      );
     case "equivalent":
-      return <span className="req-leaf">an equivalent course <span className="chip">cannot be checked</span></span>;
+      return (
+        <span className="req-leaf">
+          <span className="chip unknown">or an equivalent course</span>
+        </span>
+      );
     case "standing":
       return <span className="req-leaf">{node.text}</span>;
     default:
       return (
-        <span className="req-leaf unknown">
-          <span className="chip warn">not interpreted</span> {node.text}
-        </span>
+        <blockquote className="req-quote">
+          <span className="sr-only">Original wording, not interpreted: </span>
+          {node.text}
+        </blockquote>
       );
   }
 }
 
-function Node({ node, depth }: { node: ReqNode; depth: number }) {
+function isLoose(n: ReqNode) {
+  return !("op" in n) && (n.type === "unknown" || n.type === "credits");
+}
+
+function Node({ node, nested = false }: { node: ReqNode; nested?: boolean }) {
   if ("op" in node) {
-    if (node.children.length === 0) return <span className="muted">None required.</span>;
+    if (node.children.length === 0) return <p className="muted">No prerequisites listed in the calendar.</p>;
     return (
-      <div className={`req-group ${node.op}`}>
-        <div className="req-op">{node.op === "all" ? "All of" : "One of"}</div>
+      <div className={node.op === "any" ? "req req-or" : "req"}>
+        <span className="req-label">{node.op === "all" ? "All of" : "One of"}</span>
         <ul>
           {node.children.map((c, i) => (
             <li key={i}>
-              <Node node={c} depth={depth + 1} />
+              <Node node={c} nested />
             </li>
           ))}
         </ul>
       </div>
     );
   }
-  return <Leaf node={node} />;
+  const stop = (
+    <div className={`req-stop${isLoose(node) ? " loose" : ""}`}>
+      <Leaf node={node} />
+    </div>
+  );
+  return nested ? stop : <div className="req">{stop}</div>;
 }
 
 export function ReqView({ req }: { req: Requirement }) {
   return (
-    <section className="card req">
+    <section className={`req-card s-${req.parseStatus}`}>
       <header className="req-head">
         <h3>{KIND_LABEL[req.kind]}</h3>
         <StatusBadge status={req.parseStatus} />
       </header>
-      <Node node={req.tree} depth={0} />
+      <Node node={req.tree} />
       <details className="orig">
-        <summary>Original text</summary>
+        <summary>Show original text</summary>
         <p>{req.rawText}</p>
       </details>
     </section>

@@ -8,11 +8,11 @@ CREATE TABLE faculty (
 );
 
 CREATE TABLE subject (
-  code text PRIMARY KEY,                 -- e.g. EECS
+  code text NOT NULL,                    -- e.g. EECS; the same code can exist in two faculties (AP/ECON, GL/ECON)
   faculty_code text NOT NULL REFERENCES faculty(code),
   name text,
   course_count integer NOT NULL DEFAULT 0,
-  UNIQUE (faculty_code, code)
+  PRIMARY KEY (faculty_code, code)
 );
 
 -- One row per canonical course id ("LE/EECS 2030"). Fields come from the primary variant

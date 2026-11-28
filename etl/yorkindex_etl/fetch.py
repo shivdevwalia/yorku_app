@@ -158,7 +158,7 @@ def fetch_catalogue(
     details_path = out_dir / "details.jsonl"
     done: set[str] = set()
     if details_path.exists():
-        for line in details_path.read_text(encoding="utf-8").splitlines():
+        for line in details_path.read_text(encoding="utf-8").split(chr(10)):
             if line.strip():
                 done.add(json.loads(line)["pid"])
     todo = [r["pid"] for r in slim if r["pid"] not in done]
