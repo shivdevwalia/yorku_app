@@ -1,10 +1,16 @@
-# Repository workflow
+# Agent instructions
 
-- The parent manager owns decomposition, dependencies, integration, and the user handoff. Track work with T3 task/thread IDs and GitHub issue/PR links.
-- Run at most two implementation workers concurrently, only for independent changes. Serialize overlapping or dependent changes by default.
-- Start workers with `delegate_task` and `isolation: "worktree"`; never create worker worktrees in a shell. Workers must not subdelegate unless explicitly authorized.
-- Give each child a self-contained brief: goal, acceptance criteria, scope, repository/base, dependencies, validation, and expected return. See [the workflow](docs/development-workflow.md).
-- Follow completion notifications and returned `next` instructions instead of polling delegates. Each new independent review round uses a new `delegate_task`.
-- Workers implement and validate their assigned scope. Reviewers independently inspect the exact commit and report findings, SHA, and validation evidence. The manager resolves findings and integrates in dependency order.
-- Final explicit user approval is required before merging or deployment. A draft PR is a review handoff, not approval.
-- This repository has no application dependencies, build command, or tests. Do not invent test results or install a toolchain for documentation work. Never include secrets in files, logs, briefs, or PRs.
+**Read [`state.md`](state.md) first, before any other file and before any implementation.** It is the shared tracker for all agent sessions: current status, claimed tasks, decisions, blockers and handoff notes. Then read [`implementation.md`](implementation.md). Requirements are in [`specs/`](specs/00-overview.md); source inventory is in [`SOURCES.md`](SOURCES.md).
+
+Before you stop, update `state.md` (task status, files touched, real validation output or "not run", handoff note).
+
+## Rules
+
+- Claim a task in `state.md` before starting it. Do not take a task that is `in-progress` and under 24 hours old.
+- Stay inside the claimed task. Run at most two implementation sessions at once, only on independent tasks.
+- Use anonymous public York sources only. Never automate a Passport York login. Never disguise the client or evade a 403; stop and mark the source unavailable.
+- Respect fetcher limits in `implementation.md` (host allow-list, low concurrency, request budget, no retry loops, generic user agent with no personal details).
+- Unknown is not zero: show unparsed rules, missing sections and missing grades as unknown.
+- Do not invent or report test results you did not see.
+- Never commit secrets, personal data, raw York source dumps or generated data.
+- Ask the user before: resolving any decision in `state.md`, merging, pushing, deploying, publishing York data, contacting York, or contradicting a spec.

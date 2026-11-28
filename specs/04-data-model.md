@@ -1,0 +1,87 @@
+# Data model
+
+Proposed relational model. Names are suggestions. All tables carry `created_at`, `updated_at`; imported rows also carry provenance (below).
+
+## Provenance (on every imported row)
+
+`source_id`, `source_url`, `retrieved_at`, `calendar_year`, `parser_version`, `status` (`ok` | `stale` | `quarantined` | `conflict`).
+
+## Core entities
+
+### faculty
+`code` (e.g. LE, SC, AP, LA, HH), `name`.
+
+### subject
+`code` (EECS, MATH), `faculty_code`, `name`, `department_id?`.
+
+### course
+| Field | Notes |
+| --- | --- |
+| `id` | Canonical `LE/EECS 2030` |
+| `faculty`, `subject`, `number` | Parsed parts |
+| `credits` | Decimal, e.g. 3.00 |
+| `title` | Official |
+| `description` | Raw text from source |
+| `level` | First digit of number |
+| `kuali_pid`, `kuali_catalog_id` | For re-fetching |
+| `language_variant` | `en` / `fr` / null |
+| `summary`, `tags` | Optional, generated, flagged as generated |
+| `raw_requirement_text` | Preserved verbatim, never deleted |
+
+### course_relation
+`from_course`, `to_course`, `kind` (`crosslist` | `exclusion` | `previously_offered_as` | `replaced_by`), `source_text`.
+Cross-list ≠ exclusion ≠ equivalence.
+
+### requirement
+Structured prerequisite / corequisite for a course or program. See [06-prerequisite-engine.md](06-prerequisite-engine.md).
+`id`, `owner_type` (`course` | `program`), `owner_id`, `kind` (`prerequisite` | `corequisite` | `recommended`), `tree` (JSON), `parse_status` (`structured` | `partial` | `unparsed`), `raw_text`, `parse_notes`.
+
+### term
+`code` (`2026FW`, `F26`, `W27`, `SU27`), `session`, `start`, `end`, `add_deadline`, `drop_deadline`, `closures[]`.
+
+### offering
+A course in a term: `course_id`, `term`, `campus`, `delivery_mode`, `status`. Absence of an offering row means **unknown**, not "not offered", unless the term's section feed is verified complete.
+
+### section
+`offering_id`, `section_code`, `type` (LECT/TUTR/LAB/SEMR…), `meeting_group` (primary/secondary linkage as York defines it), `instructor_ids[]`, `capacity?`, `enrolled?`, `waitlist?`, `notes`.
+
+### meeting
+`section_id`, `day`, `start_time`, `end_time`, `start_date`, `end_date`, `room`, `campus`, `exceptions`. Store actual dates; do not expand recurrence from term boundaries alone.
+
+### instructor
+`id`, `display_name`, `normalized_name`, `campus[]`, `hidden` (takedown flag). Name matching across sources is lossy; keep `alias` rows and a manual-merge table.
+
+### program
+`id`, `name`, `degree` (BA/BSc/BEng/BASc…), `faculty`, `stream`, `calendar_year`, `source_url`, `kind` (`program` | `planning-aid`), `status` (`extracted` | `unsupported-format`).
+
+### program_requirement_group
+`program_id`, `label`, `year_hint`, `rule` (`all` | `choose_n` | `choose_credits` | `pool`), `items[]` (course ids or pool descriptors), `source_cell` (sheet/cell reference for XLSX).
+
+## Community entities
+
+### review
+`id`, `course_id`, `term?`, `instructor_id?`, `rating` (1–5), `difficulty?`, `workload?`, `text`, `grade_bucket?` (private), `author_id?`, `status` (`pending` | `published` | `removed`), `created_at`.
+
+### grade_report
+`course_id`, `term`, `grade_bucket` (A+…F), `n`. Aggregated; individual submissions not public.
+
+### report (issue reports)
+`page_url`, `entity_type`, `entity_id`, `message`, `status`.
+
+### takedown_request
+`instructor_id`, `requested_at`, `action` (`correct` | `hide` | `delete_history`), `status`.
+
+## Derived / computed (rebuildable)
+
+- `course_search_index` (full text over code, title, description).
+- `unlocks` — reverse edges of `requirement` trees.
+- `course_stats` — rating averages, review counts, confidence label.
+- `drop_rate` (`offering_id`, `enrolled_add`, `enrolled_drop`, `is_lower_bound`) only if snapshots exist.
+- `enrolment_snapshot` (`section_id`, `captured_at`, `enrolled`, `capacity`).
+
+## Invariants
+
+- Raw source text is always kept next to any parse of it.
+- A requirement with `parse_status != structured` must render the raw text and a "not interpreted" label.
+- Deleting or hiding an instructor must cascade to derived stats and caches.
+- No private student data is stored server-side in v1. Timetables and plans live in the browser or in share-link payloads.

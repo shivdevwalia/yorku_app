@@ -1,10 +1,33 @@
-node_modules/
-.next/
+# Generated and downloaded data: not a cleared dataset, never commit
+data/
+*.sqlite
+*.sqlite3
+*.db
+raw/
+downloads/
+*.xlsx
+*.pdf
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
 *.tsbuildinfo
-.env*
-!.env.example
-data/*.json
-data/*.tmp
-*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

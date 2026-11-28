@@ -1,0 +1,67 @@
+# Roadmap
+
+Order follows what UofT Index shipped: directory and course pages first, trees and requirements engine next, then planning tools, then community and insights. Each milestone should be usable and honest on its own.
+
+## M0: Source verification (before building features)
+
+**Status: run 2026-11-28. Results in [11-m0-source-verification.md](11-m0-source-verification.md).** Catalogue (10,612 courses, all faculties), checklists, dates and course history are collectable anonymously; section data is not (Passport York login). Remaining M0 items: owner decision on the section-data options, rights questions, rating-source check.
+
+Goal: confirm what can be collected, so scope is realistic.
+- Re-verify S1 (Kuali API) and S3 (checklists) still work for the target calendar year.
+- **Investigate section data (S4)**: find any working anonymous or exported route; record result.
+- Check whether York publishes course evaluation results anywhere (S7).
+- Decide rights questions in [10-open-questions.md](10-open-questions.md) that gate retention and public display.
+- Exit: a one-page decision on which of M3/P-features are feasible.
+
+## M1: Catalogue site
+
+- Pipeline: fetch, normalize, publish the full undergraduate catalogue (all faculties).
+- Pages: home, directory (search/filter/sort), course page with raw requirement text, exclusions and cross-lists, static pages, report button, theme toggle, disclaimer.
+- Freshness and provenance shown.
+- Exit: every undergraduate course findable and correct against the calendar on a 50-course spot check.
+
+## M2: Requirements and trees
+
+- Prerequisite engine with gold set; structured display with "not interpreted" fallback.
+- Course tree page with text parity; "leads to" lists.
+- Subject pages.
+- Exit: gold-set accuracy target met (set in M0; propose ≥95% on reviewed cases); unknowns visibly labelled.
+
+## M3: Planning (needs section data)
+
+- Sections, meetings, instructors from S4 if available.
+- Timetable with clash detection, share link, `.ics` export from verified data only.
+- Compare 2–4 courses.
+- If S4 is unavailable: ship Compare, skip timetable, keep the "terms offered" claim off.
+- Exit: ≥3 courses with verified sections reconciled against York's own view.
+
+## M4: People and programs
+
+- Instructor directory and pages with takedown flow live at launch.
+- Program trees from checklists (XLSX first; PDFs flagged unsupported).
+- Exit: all XLSX checklists render without substituted or inferred content.
+
+## M5: Community and planning depth
+
+- Reviews with moderation, grade reports, ratings with confidence labels and shrunk sorting.
+- Degree planner (local only), suggested sections.
+- Cold-start plan: seed with a launch push through student groups and subreddits; no fake or scraped reviews.
+
+## M6: Extras
+
+- Q&A assistant, release notes page, department pages, drop rates (only with a term of snapshots), transcript-assisted import evaluated for privacy risk first.
+
+## Dependencies
+
+```
+M0 ─► M1 ─► M2 ─► M4
+        └──► M3 (needs S4)
+M1 ─► M5 (reviews need course pages)
+M2 + M4 ─► M5 planner
+```
+
+## Delivery practices
+
+- One milestone at a time; serialize overlapping changes.
+- Each milestone ends with a short review note: what shipped, what is unknown, what was cut.
+- Final user approval before any public deployment.
