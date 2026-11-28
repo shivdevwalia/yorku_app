@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { courseQueryString, parseCourseQuery } from "./params";
-import { buildWhere } from "./queries";
+import { buildWhere, prefixQuery } from "./queries";
 import { courseSlug, slugToId } from "./types";
 
 describe("slugs", () => {
@@ -44,7 +44,14 @@ describe("buildWhere", () => {
     const evil = "x'; DROP TABLE course; --";
     const { sql, params } = buildWhere({ q: evil, subject: "EECS" });
     expect(sql).not.toContain("DROP");
-    expect(params).toContain(evil);
+    expect(params).not.toContain(evil);
+    expect(params.join(" ")).not.toMatch(/[';]/);
+  });
+  it("matches word prefixes", () => {
+    expect(prefixQuery("algo des")).toBe("algo:* & des:*");
+    expect(prefixQuery("  !!  ")).toBe("");
+    const { sql } = buildWhere({ q: "!!" });
+    expect(sql).toContain("false");
   });
   it("treats code-like input as a code prefix search", () => {
     const { sql, params } = buildWhere({ q: "LE/EECS 20" });

@@ -61,7 +61,7 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 | Task | Status | Owner / date | Notes |
 | --- | --- | --- | --- |
 | M1-1 Scaffold | done | impl session, 2026-11-28 | `etl/` (Python), `web/` (Next.js 16), `docker-compose.yml`; commands below ran clean |
-| M1-2 Catalogue fetcher | in-progress | impl session, 2026-11-28 | Code and tests done. Full fetch (10,612 details, budget 10,700) running; resumable. Mark done after it completes and the publish succeeds |
+| M1-2 Catalogue fetcher | done | impl session, 2026-11-28 | Full fetch complete (10,612 details, 0 failures) and published: 9,815 courses (10,612 variants), 11 faculties, 239 subjects |
 | M1-3 Normalizer | done | impl session, 2026-11-28 | All 10,612 index ids parse; unit tests in `etl/tests/test_normalize.py` |
 | M1-4 Schema and database | done | impl session, 2026-11-28 | PostgreSQL, versioned schema swap, `tsvector` search; determinism test passes |
 | M1-5 Provenance | done | impl session, 2026-11-28 | In API (`provenance`) and course page "Source" block |
@@ -136,6 +136,18 @@ Windows; use Node 22 (`C:/Program Files/nodejs`), the nvm default is Node 10 and
 ## Session log
 
 Newest first. Each entry: date, session label, what was done, files touched, validation, handoff.
+
+### 2026-11-28 | QA pass (owner: test everything built, fix what breaks)
+- Tested: ETL and web suites, 45 routes and API calls (all pages, filters, bad input, SQL-ish input, 404s), 403 random courses (40 per faculty) on 4 routes each (page, tree page, course API, tree API), slug round trip for all 9,815 ids.
+- Bugs found and fixed: (1) search matched whole words only, so "algo" returned nothing (typeahead and directory); now prefix matching via `prefixQuery` in `web/src/lib/queries.ts`; (2) search ranking put description matches ahead of code matches ("eecs 3" listed COOP first), fixed in `web/src/lib/graph.ts`; (3) `/courses/<missing>` returned HTTP 200 because `loading.tsx` streamed before `notFound()`, now 404 (list page moved to `app/courses/(list)/`); (4) parser: bare leading "Prerequisites" with no colon made the whole rule partial, "GPA of 4.50 or better" and "approved equivalent" split into bogus nodes; all fixed with tests.
+- Not bugs: 239 subjects vs 240 in the index (York's index lists HH/PNUR 4533, its detail record says HH/NURS 4533; we store the detail id). ED is almost all partial because its prerequisites are free text.
+- Known limitation, needs owner call (spec 06 says never guess): York writes "A or B; C" meaning (A or B) and C, but the parser treats mixed `or` and `;` as unknown, which is why most rules are partial (e.g. EECS 3101). Treating `;` as a top-level AND would raise structured coverage a lot but changes spec 06.
+- Validation (seen): ETL pytest 52 passed, ruff and mypy clean; web lint, typecheck clean, vitest 9 passed. Not run: `next build` (dev server on port 3100 uses `.next`), browser, keyboard, dark theme and phone checks.
+
+### 2026-11-28 | full publish (owner: EECS missing, make sure all faculties listed)
+- Cause: the site was serving a partial publish; LE (Lassonde, incl. EECS 3101) was not yet in it. No code bug. Fetch finished (10,612 details, 0 failures) and `publish` ran.
+- Validation (seen): `published: true`, 9,815 courses, 11 faculties (AP ED EU FA GL GS HH LE LW SB SC), `q=EECS 3101` returns LE/EECS 3101, home page links all 11 faculties. GS has only 3 courses (graduate faculty, undergrad calendar). 239 subjects vs 240 in the index not yet explained.
+- Handoff: re-check the methodology coverage table, M2-1 gold set, 50-course spot check.
 
 ### 2026-11-28 | Navigator redesign (owner: take inspiration from uoftindex, not a copy; name it YorkU Navigator; use a designer agent)
 - Owner chose the name YorkU Navigator (DEC-2 resolved). A designer subagent wrote `docs/design/ui-design-brief.md` (about 890 lines: brand, tokens with computed contrast, components, pages, graph spec, copy, accessibility, plan). I then implemented most of it in `web/`.
