@@ -19,7 +19,7 @@ Status values: `todo`, `in-progress`, `blocked`, `done`, `cancelled`.
 
 ## Repo state
 
-- Branch: `docs/whole-york-scope`, created 2026-11-28 from `origin/main` (`36c1057`). The earlier branch `feat/yorku-index-specs` was merged into `main` via PR #9 (merged 2026-11-28); do not reuse it. Changes on the current branch are committed locally, **not pushed**, no PR.
+- Branch: `feat/m1-catalogue` (from `docs/whole-york-scope`), local only, not pushed. Docs branch `docs/whole-york-scope`, created 2026-11-28 from `origin/main` (`36c1057`). The earlier branch `feat/yorku-index-specs` was merged into `main` via PR #9 (merged 2026-11-28); do not reuse it. Changes on the current branch are committed locally, **not pushed**, no PR.
 - The repo was reset on 2026-11-28 to restart the project. The old code is deleted in this branch's commit and recoverable from git history (`244be82` and earlier, branch `feat/lassonde-course-atlas`).
 - Files now in the repo: `AGENTS.md`, `CLAUDE.md` (both point agents to this file), `.gitignore` (ignores `data/`, databases, `.env`, downloaded XLSX/PDF, build output), `SOURCES.md`, `implementation.md`, `state.md`, `specs/` (`00` to `11`).
 - No application code, dependencies, tests or CI exist yet.
@@ -33,9 +33,9 @@ Milestone **M0** (source verification) is mostly complete. Next: owner decisions
 
 | ID | Decision | Status | Answer / date |
 | --- | --- | --- | --- |
-| DEC-1 | Stack (proposed: Next.js + TypeScript, Python ETL, SQLite) | open | |
+| DEC-1 | Stack | **resolved** | 2026-11-28, owner: Next.js + TypeScript frontend, Python ETL, **PostgreSQL** (not SQLite) for scale; full-text search via Postgres `tsvector` |
 | DEC-2 | Product name (placeholder "YorkU Index") | open | |
-| DEC-3 | Section-data route: Registrar request / manual owner export / catalogue-only / crowdsource | open | Recommended: catalogue-only now, send Registrar request in parallel |
+| DEC-3 | Section-data route: Registrar request / manual owner export / catalogue-only / crowdsource | open | Owner 2026-11-28: proceed catalogue-only, local only; M3 sections stay blocked |
 | DEC-4 | Reviews: accounts vs anonymous | open | Needed before M5 |
 | DEC-5 | Rights: public display, redistribution, retention | open | Owner states they are authorized to access York sites; republication rights not settled |
 | DEC-6 | LLM use and budget | open | Default: offline only, deterministic parser first |
@@ -60,15 +60,15 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 ### M1 Catalogue site (not started; needs DEC-1)
 | Task | Status | Owner / date | Notes |
 | --- | --- | --- | --- |
-| M1-1 Scaffold | todo | | |
-| M1-2 Catalogue fetcher | todo | | |
-| M1-3 Normalizer | todo | | |
-| M1-4 Schema and database | todo | | |
-| M1-5 Provenance | todo | | |
-| M1-6 Validator and atomic publish | todo | | |
-| M1-7 Read API | todo | | |
-| M1-8 Directory and course pages | todo | | |
-| M1-9 Static pages | todo | | |
+| M1-1 Scaffold | done | impl session, 2026-11-28 | `etl/` (Python), `web/` (Next.js 16), `docker-compose.yml`; commands below ran clean |
+| M1-2 Catalogue fetcher | in-progress | impl session, 2026-11-28 | Code and tests done. Full fetch (10,612 details, budget 10,700) running; resumable. Mark done after it completes and the publish succeeds |
+| M1-3 Normalizer | done | impl session, 2026-11-28 | All 10,612 index ids parse; unit tests in `etl/tests/test_normalize.py` |
+| M1-4 Schema and database | done | impl session, 2026-11-28 | PostgreSQL, versioned schema swap, `tsvector` search; determinism test passes |
+| M1-5 Provenance | done | impl session, 2026-11-28 | In API (`provenance`) and course page "Source" block |
+| M1-6 Validator and atomic publish | done | impl session, 2026-11-28 | Mass-loss, id drift, missing detail, malformed id all rejected in `etl/tests/test_publish.py` |
+| M1-7 Read API | done | impl session, 2026-11-28 | `/api/v1/courses`, `/courses/{id}`, `/subjects`, `/terms`; types in `web/src/lib/types.ts`. `/terms` returns no terms and says offerings are unknown |
+| M1-8 Directory and course pages | in-progress | impl session, 2026-11-28 | Built and curl-checked (200s). **Keyboard, both-theme and phone checks not done** (no browser run); do not mark done until they are |
+| M1-9 Static pages | done | impl session, 2026-11-28 | about, methodology, privacy, terms, disclaimer, report, freshness line in footer. Report channel not configured (`NEXT_PUBLIC_REPORT_URL`); page says so |
 | M1-10 Course history | todo | | |
 
 ### M2 Requirements and trees (needs M1)
@@ -120,11 +120,31 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 
 ## Commands
 
-None yet. Add the exact install, lint, type-check, test, build and run commands here when M1-1 lands, and record whether each passes.
+Windows; use Node 22 (`C:\Program Files
+odejs`), the nvm default is Node 10 and will not work.
+
+| Purpose | Command | Result 2026-11-28 |
+| --- | --- | --- |
+| Start Postgres | `docker compose up -d db` (port 5433) | healthy |
+| ETL install | `cd etl; python -m venv .venv; .venv/Scripts/python -m pip install -e ".[dev]"` | ok |
+| ETL lint / types / tests | `.venv/Scripts/python -m ruff check .` / `-m mypy yorkindex_etl` / `-m pytest -q` | clean / clean / 26 passed (7 need Postgres, use db `yorkindex_test`) |
+| Fetch catalogue | `python -m yorkindex_etl fetch --budget N [--limit M]` | ran; output in gitignored `data/` |
+| Build + publish | `python -m yorkindex_etl publish` (needs `DATABASE_URL`) | works on a subset; full run pending |
+| Web install | `cd web; npm install` | 0 vulnerabilities |
+| Web lint / types / tests / build | `npm run lint` / `typecheck` / `test` / `build` | clean / clean / 8 passed / ok |
+| Web dev | `npm run dev` (reads `DATABASE_URL`, default is the compose DB) | pages and API return 200 |
 
 ## Session log
 
 Newest first. Each entry: date, session label, what was done, files touched, validation, handoff.
+
+### 2026-11-28 | M1 implementation session
+- DEC-1 resolved by owner (Next.js + TypeScript, Python ETL, PostgreSQL). Owner chose catalogue-only, local only.
+- Built `etl/` (fetcher, normalizer, schema, build/validate/publish, CLI), `web/` (API, pages, static pages), `docker-compose.yml`.
+- Fetcher found: all 10,612 index ids parse; 699 canonical ids have more than one variant (credit/language); suffixes include non-EN/FR language codes and odd spacing (`Cr= 3.00`, `6.00EN`).
+- Validation: see Commands table. Full fetch started in the background; publish of the full set and the 50-course spot check (M1 exit) not done yet.
+- Not done: M1-8 browser checks, M1-10 history, M1 exit spot check.
+- Handoff: when `data/catalogue/691dc968c6306e23358308fc/details.jsonl` has 10,612 lines run `publish`, then spot check.
 
 ### 2026-11-28 | scope change: all of York
 - Owner decided the site covers all of York, not just Lassonde (DEC-7 resolved).

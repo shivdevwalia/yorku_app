@@ -1,0 +1,19 @@
+# Local development database only. Credentials are throwaway dev values, not secrets.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: yorkindex
+      POSTGRES_PASSWORD: yorkindex_dev
+      POSTGRES_DB: yorkindex
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yorkindex"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:
