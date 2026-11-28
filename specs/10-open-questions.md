@@ -2,7 +2,7 @@
 
 ## Decisions for the owner
 
-1. **Scope of faculties for launch.** All undergraduate faculties, or start with Lassonde (where data work already exists) and expand? Recommendation: build the pipeline for all faculties, launch pages for all, but verify parser quality per faculty.
+1. ~~**Scope of faculties for launch.**~~ **Resolved 2026-11-28 by the owner: all of York, not just Lassonde.** Quality is verified per faculty (see roadmap M1 and M4 exits).
 2. **Name and branding.** "YorkU Index" is a placeholder. Avoid York University's marks and anything implying affiliation; the footer disclaimer is required.
 3. **Reviews: accounts or anonymous?** Anonymous gives faster cold start but more abuse; optional accounts need auth and privacy handling.
 4. **Stack.** Section 08 is a proposal. Confirm or change before M1.

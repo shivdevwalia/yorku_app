@@ -18,7 +18,7 @@ Goal: confirm what can be collected, so scope is realistic.
 - Pipeline: fetch, normalize, publish the full undergraduate catalogue (all faculties).
 - Pages: home, directory (search/filter/sort), course page with raw requirement text, exclusions and cross-lists, static pages, report button, theme toggle, disclaimer.
 - Freshness and provenance shown.
-- Exit: every undergraduate course findable and correct against the calendar on a 50-course spot check.
+- Exit: every undergraduate course findable and correct against the calendar on a spot check of at least 5 courses from **each** faculty present in the catalogue (including small ones: SB, LW, ED, EU), at least 50 in total.
 
 ## M2: Requirements and trees
 
@@ -38,8 +38,9 @@ Goal: confirm what can be collected, so scope is realistic.
 ## M4: People and programs
 
 - Instructor directory and pages with takedown flow live at launch.
-- Program trees from checklists (XLSX first; PDFs flagged unsupported).
-- Exit: all XLSX checklists render without substituted or inferred content.
+- Program ingestion for **all faculties** from the Kuali program API (155 programs, 967 degree variants), parsed with the requirement engine. Lassonde XLSX checklists are supplementary (sequencing, cross-checks).
+- Program trees for every faculty, with a per-faculty coverage report (structured / partial / unparsed).
+- Exit: every program variant renders with no inferred or substituted content; unparsed rule text shown verbatim and labelled; per-faculty coverage published on the methodology page.
 
 ## M5: Community and planning depth
 

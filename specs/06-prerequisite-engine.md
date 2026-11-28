@@ -76,7 +76,9 @@ Built from structured trees only. Courses with unparsed requirements may be miss
 
 ## Program requirements
 
-Source: XLSX checklists (structured cells) and calendar program pages. Output groups per [04-data-model.md](04-data-model.md). XLSX is read directly from ZIP/XML, keeping sheet, cell, original text. Course pools stay pools. Unsupported PDFs are flagged, not guessed. Calendar-page parsing may use the LLM fallback with the same validation rules.
+Primary source, all faculties: Kuali program detail (`creditCompletionRequirements`, `degreeRequirements`, `graduationRequirements`; nested "complete all/any of the following" text with credit counts, e.g. "A minimum of six credits from the natural science (NATS)"). Output groups per [04-data-model.md](04-data-model.md). Parse with the same node schema as course rules plus group rules: `all`, `n_of`, `credits` (min credits from a filter such as a course category or subject). Faculty-wide rules referenced as "see the Faculty Rules" are linked, not interpreted. Honours GPA gates are `gpa` nodes. Anything not understood is `unknown` with raw text kept; the LLM fallback follows the same validation rules.
+
+Supplementary, Lassonde only: XLSX checklists (structured cells), read directly from ZIP/XML keeping sheet, cell and original text; course pools stay pools; unsupported PDFs are flagged, not guessed. Use them for suggested year sequencing and to cross-check the Kuali parse of Lassonde programs, never to override it silently; record disagreements as conflicts.
 
 ## Display rules
 

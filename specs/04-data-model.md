@@ -52,7 +52,8 @@ A course in a term: `course_id`, `term`, `campus`, `delivery_mode`, `status`. Ab
 `id`, `display_name`, `normalized_name`, `campus[]`, `hidden` (takedown flag). Name matching across sources is lossy; keep `alias` rows and a manual-merge table.
 
 ### program
-`id`, `name`, `degree` (BA/BSc/BEng/BASc…), `faculty`, `stream`, `calendar_year`, `source_url`, `kind` (`program` | `planning-aid`), `status` (`extracted` | `unsupported-format`).
+`id`, `name`, `degree` (BA/BSc/BEng/BASc/BBA/BEd…), `level` (honours, specialized honours, ordinary, minor, certificate…), `faculty` (any York faculty), `stream`, `calendar_year`, `source_url`, `kuali_pid`, `parent_program_pid` (a variant belongs to a program such as "Actuarial Science"), `kind` (`program` | `planning-aid`), `status` (`extracted` | `partial` | `unsupported-format`), `raw_requirement_text` (kept verbatim).
+Primary source: Kuali program API (all faculties). Lassonde XLSX checklists attach as a supplementary `checklist_source` for sequencing and cross-checks.
 
 ### program_requirement_group
 `program_id`, `label`, `year_hint`, `rule` (`all` | `choose_n` | `choose_credits` | `pool`), `items[]` (course ids or pool descriptors), `source_cell` (sheet/cell reference for XLSX).
