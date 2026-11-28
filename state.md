@@ -19,7 +19,7 @@ Status values: `todo`, `in-progress`, `blocked`, `done`, `cancelled`.
 
 ## Repo state
 
-- Branch: `feat/yorku-index-specs`, created 2026-11-28 from `feat/lassonde-course-atlas` at `244be82` (main branch: `main`). Committed locally; **not pushed**, no PR.
+- Branch: `feat/yorku-index-specs`, created 2026-11-28 from `feat/lassonde-course-atlas` at `244be82` (main branch: `main`). Pushed to `origin` (`shivdevwalia/yorku_app`) on 2026-11-28; no PR opened.
 - The repo was reset on 2026-11-28 to restart the project. The old code is deleted in this branch's commit and recoverable from git history (`244be82` and earlier, branch `feat/lassonde-course-atlas`).
 - Files now in the repo: `AGENTS.md`, `CLAUDE.md` (both point agents to this file), `.gitignore` (ignores `data/`, databases, `.env`, downloaded XLSX/PDF, build output), `SOURCES.md`, `implementation.md`, `state.md`, `specs/` (`00` to `11`).
 - No application code, dependencies, tests or CI exist yet.
@@ -104,7 +104,7 @@ Task details and acceptance criteria are in `implementation.md`. Only status liv
 
 ## Open items
 
-- Branch `feat/yorku-index-specs` is local only. Ask the user before pushing or opening a PR.
+- Branch `feat/yorku-index-specs` is pushed. Ask the user before opening a PR, merging, or pushing to `main`.
 - Rights questions in `specs/10-open-questions.md` remain unresolved; they gate public launch.
 
 ## Blockers
@@ -126,7 +126,7 @@ Newest first. Each entry: date, session label, what was done, files touched, val
 ### 2026-11-28 | housekeeping (same chat, user said "do what makes best sense")
 - Added `AGENTS.md` and `CLAUDE.md` (point to `state.md` first) and a new `.gitignore`.
 - Copied the temp backup to `C:\Users\shivd\yorku-app-backup-2026-11-28`.
-- Created branch `feat/yorku-index-specs` and committed locally. Not pushed.
+- Created branch `feat/yorku-index-specs`, committed, and pushed it at the user's request.
 - Decisions DEC-1 to DEC-6 were not made; they remain open.
 - Validation: no code or tests exist.
 - Handoff: same as below; next is the user's answers to DEC-1, DEC-3, DEC-5, then M1-1.
