@@ -33,10 +33,13 @@ function toEdge(x: Row): GraphEdge {
 export async function searchHits(q: string, limit = 8): Promise<SearchHit[]> {
   const text = q.trim().slice(0, 100);
   if (!text) return [];
-  const { sql, params } = buildWhere({ q: text });
+  const { sql, params, textParam } = buildWhere({ q: text });
+  const rank = textParam ? `ts_rank(search, to_tsquery('english', $${textParam})) DESC,` : "";
   const r = await pool().query(
     `SELECT id, title FROM catalogue.course ${sql}
-      ORDER BY (CASE WHEN id ILIKE $${params.length + 1} THEN 0 ELSE 1 END), id
+      ORDER BY (CASE WHEN id ILIKE $${params.length + 1}
+                       OR (subject_code || ' ' || number) ILIKE $${params.length + 1} THEN 0 ELSE 1 END),
+               ${rank} id
       LIMIT ${Math.min(limit, 20)}`,
     [...params, `${text.replace(/[%_]/g, "")}%`],
   );

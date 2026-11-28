@@ -157,3 +157,22 @@ def test_prior_to_season_year_is_a_note_not_unknown():
     assert r["parse_status"] == "structured"
     assert r["notes"] == ["prior to Summer 2001"]
     assert r["tree"]["op"] == "any" and len(r["tree"]["children"]) == 2
+
+
+def test_bare_leading_label_without_colon_is_ignored():
+    text = "Prerequisites ED/EDST 1000 3.0; ED/EDST 1100 3.0; ED/EDST 1200 3.0"
+    r = parse_requirement(text, resolve)
+    assert r["parse_status"] == "structured"
+    assert r["raw_text"] == text  # original text is kept whole
+    assert [c["id"] for c in r["tree"]["children"]] == ["ED/EDST 1000", "ED/EDST 1100", "ED/EDST 1200"]
+
+
+def test_gpa_or_better_does_not_create_a_connector():
+    t = parse_requirement("GPA of 4.50 or better; LE/EECS 2101 3.00", resolve)
+    gpa = [n for n in t["tree"]["children"] if n.get("type") == "gpa"]
+    assert gpa and gpa[0]["min"] == 4.5
+
+
+def test_approved_equivalent_is_one_equivalent_node():
+    t = parse_requirement("AP/HEB 3000 or approved equivalent", resolve)["tree"]
+    assert [n.get("type") for n in t["children"]] == ["course", "equivalent"]

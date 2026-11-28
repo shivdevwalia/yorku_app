@@ -94,10 +94,10 @@ _PERMISSION = re.compile(
     r"(?:\s+(?:of|by|from)\s+(?:the\s+)?[A-Za-z' ]+?(?=\s*[,;(]|\s+or\s|\s+and\s|\.?$))?",
     re.IGNORECASE,
 )
-_EQUIV = re.compile(r"(?:or\s+)?(?:an?\s+)?equivalent(?:\s+course)?", re.IGNORECASE)
+_EQUIV = re.compile(r"(?:or\s+)?(?:an?\s+)?(?:approved\s+)?equivalent(?:\s+course)?", re.IGNORECASE)
 _GPA = re.compile(
     r"(?:a\s+|an\s+)?(?:(?:major|cumulative|overall|minimum)\s+)*(?:grade point average|GPA)"
-    r"(?:\s+of)?(?:\s+(?:at least|minimum of|not less than))?\s*(?P<v>\d+(?:\.\d+)?)",
+    r"(?:\s+of)?(?:\s+(?:at least|minimum of|not less than))?\s*(?P<v>\d+(?:\.\d+)?)(?:\s+or\s+(?:better|higher|above))?",
     re.IGNORECASE,
 )
 _CREDITS = re.compile(
@@ -338,12 +338,17 @@ def _split_sentences(text: str) -> list[str]:
     return [p.strip().rstrip(".").strip() for p in parts if p.strip(" .")]
 
 
+_BARE_LABEL = re.compile(r"^(?:pre-?\s?req\w*|co-?\s?req\w*)\s+(?=[A-Z]{2}\s*/|[A-Z]{2,6}\s*\d{4})", re.IGNORECASE)
+
+
 def parse_requirement(text: str, resolve: Resolver) -> dict[str, Any]:
     """Parse one requirement section's text. Returns {tree, parse_status, raw_text}."""
     raw = " ".join(text.split())
+    # a bare leading label without a colon ("Prerequisites ED/EDST 1000 3.0; ...") is not a requirement
     if not raw or _NONE.match(raw):
         return {"tree": {"op": "all", "children": []}, "parse_status": "structured", "raw_text": raw}
-    sentences = _split_sentences(raw)
+    body = _BARE_LABEL.sub("", raw, count=1)
+    sentences = _split_sentences(body)
     # Trailing remarks that are not requirements (kept in raw_text and reported in notes).
     notes = [x for x in sentences[1:] if _NOT_A_RULE.match(x)]
     sentences = [x for i, x in enumerate(sentences) if i == 0 or not _NOT_A_RULE.match(x)]

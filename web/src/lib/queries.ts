@@ -58,6 +58,12 @@ export async function getCatalogueInfo(): Promise<CatalogueInfo | null> {
   }
 }
 
+/** Prefix-matching tsquery text: "algo des" becomes "algo:* & des:*". Empty when no word characters. */
+export function prefixQuery(text: string): string {
+  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.slice(0, 8).map((w) => `${w}:*`).join(" & ");
+}
+
 const CODE_LIKE = /^(?:([A-Za-z]{2})\/)?([A-Za-z]{2,6})?\s*(\d{1,4}[A-Za-z]?)?$/;
 
 /** Build the WHERE clause. Code-like input ("eecs 20", "LE/EECS 2030") matches code prefixes. */
@@ -78,13 +84,23 @@ export function buildWhere(q: CourseQuery): { sql: string; params: unknown[]; te
       if (m[2]) parts.push(`subject_code LIKE ${add(m[2].toUpperCase() + "%")}`);
       if (m[3]) parts.push(`number LIKE ${add(m[3].toUpperCase() + "%")}`);
       // also allow title matches for single words that happen to look like codes ("math")
-      const ts = add(text);
-      textParam = params.length;
-      where.push(`((${parts.join(" AND ")}) OR search @@ websearch_to_tsquery('english', ${ts}))`);
+      const pq = prefixQuery(text);
+      if (pq) {
+        const ts = add(pq);
+        textParam = params.length;
+        where.push(`((${parts.join(" AND ")}) OR search @@ to_tsquery('english', ${ts}))`);
+      } else {
+        where.push(`(${parts.join(" AND ")})`);
+      }
     } else {
-      const ts = add(text);
-      textParam = params.length;
-      where.push(`search @@ websearch_to_tsquery('english', ${ts})`);
+      const pq = prefixQuery(text);
+      if (pq) {
+        const ts = add(pq);
+        textParam = params.length;
+        where.push(`search @@ to_tsquery('english', ${ts})`);
+      } else {
+        where.push("false");
+      }
     }
   }
   if (q.faculty) where.push(`faculty_code = ${add(q.faculty.toUpperCase())}`);
@@ -101,7 +117,7 @@ export async function listCourses(q: CourseQuery): Promise<Page<CourseSummary>> 
   if (q.sort === "title") order = "title, id";
   else if (q.sort === "credits") order = "credits NULLS LAST, id";
   else if (q.sort === "relevance" && textParam)
-    order = `ts_rank(search, websearch_to_tsquery('english', $${textParam})) DESC, id`;
+    order = `ts_rank(search, to_tsquery('english', $${textParam})) DESC, id`;
   const total = await pool().query(`SELECT count(*)::int AS n FROM catalogue.course ${sql}`, params);
   const rows = await pool().query(
     `SELECT id, faculty_code, subject_code, number, level, title, credits
